@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { BrandRequiredMark } from "@/components/brand/BrandRequiredMark";
 import { WaitlistCheckGlyph } from "@/components/waitlist/svg/WaitlistGlyphs";
 import { cn } from "@/lib/utils";
 
@@ -10,11 +11,13 @@ interface SampleCheckboxProps {
   error?: string;
   /** A muted line under the sentence, for why it matters. */
   description?: string;
+  /** Must be ticked to go on: adds the red asterisk. */
+  isRequired?: boolean;
   children: ReactNode;
 }
 
 /** A square ink checkbox with its sentence. Ticking fills the box and draws the check on. */
-export function SampleCheckbox({ name, checked, onChange, error, description, children }: SampleCheckboxProps) {
+export function SampleCheckbox({ name, checked, onChange, error, description, isRequired = false, children }: SampleCheckboxProps) {
   const errorId = `${name}-error`;
 
   return (
@@ -25,6 +28,7 @@ export function SampleCheckbox({ name, checked, onChange, error, description, ch
           name={name}
           checked={checked}
           onChange={(event) => onChange(event.currentTarget.checked)}
+          required={isRequired}
           aria-invalid={error !== undefined}
           aria-describedby={error === undefined ? undefined : errorId}
           className="absolute size-px opacity-0"
@@ -42,7 +46,7 @@ export function SampleCheckbox({ name, checked, onChange, error, description, ch
           />
         </span>
         <span className="flex flex-col gap-0.5">
-          <span>{children}</span>
+          <span>{children}{isRequired && <BrandRequiredMark />}</span>
           {description !== undefined && <span className="text-[13px] leading-[18px] text-brand-muted">{description}</span>}
         </span>
       </label>

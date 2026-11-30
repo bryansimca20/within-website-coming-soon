@@ -23,17 +23,17 @@ export function SampleStepTraining({ values, errors, onChange }: ISampleStepProp
 
   return (
     <div className="flex flex-col gap-7">
-      <SampleStepHeading>{SAMPLE_COPY.headings.training}</SampleStepHeading>
+      <SampleStepHeading isRequired>{SAMPLE_COPY.headings.training}</SampleStepHeading>
       <div>
-        <SampleMultiChoiceGroup name="trainingTypes" legend={training.trainingTypes} options={choiceOptions(TRAINING_TYPE, OPTION_LABEL.trainingType)}
+        <SampleMultiChoiceGroup name="trainingTypes" legend={SAMPLE_COPY.headings.training} options={choiceOptions(TRAINING_TYPE, OPTION_LABEL.trainingType)} isLegendHidden isRequired
           value={values.trainingTypes} onChange={changeTypes} error={errors.trainingTypes} />
         <SampleOtherReveal isOpen={picked.includes("other")}>
           <SampleTextArea id="trainingOther" name="trainingOther" label={training.other} value={values.trainingOther}
-            onValueChange={(trainingOther) => onChange({ trainingOther })} error={errors.trainingOther} textAreaProps={{ maxLength: 100 }} />
+            onValueChange={(trainingOther) => onChange({ trainingOther })} error={errors.trainingOther} textAreaProps={{ required: true, maxLength: 100 }} />
         </SampleOtherReveal>
       </div>
       <SampleOtherReveal isOpen={picked.length > 1}>
-        <SampleChoiceGroup name="trainingPrimary" legend={training.trainingPrimary} options={picked.map((key) => ({ value: key, label: OPTION_LABEL.trainingType[key] }))}
+        <SampleChoiceGroup name="trainingPrimary" legend={training.trainingPrimary} options={picked.map((key) => ({ value: key, label: OPTION_LABEL.trainingType[key] }))} isRequired
           value={values.trainingPrimary} onChange={(trainingPrimary) => onChange({ trainingPrimary })} error={errors.trainingPrimary} />
       </SampleOtherReveal>
       <SampleTextArea id="runClub" name="runClub" label={training.runClub} value={values.runClub}

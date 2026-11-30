@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { refreshShipmentAction, resendSampleEmailAction } from "@/app/actions/admin-sample.action";
 import type { AdminActionResult } from "@/app/utils/admin-state";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SampleEmailKind } from "@/services/sample-email-templates";
 
 interface AdminRowActionsProps {
@@ -49,7 +50,7 @@ export function AdminRowActions({ requestId, shipmentId, isInPerson, isBankTrans
           <Button key={item.kind} size="sm" variant="ghost" disabled={isPending} onClick={() => run(() => resendSampleEmailAction(requestId, item.kind))}>{item.label}</Button>
         ))}
       </div>
-      {result !== null && <p role="status" className="m-0 text-sm text-wi-black">{result.message}</p>}
+      {result !== null && <p role={result.ok ? "status" : "alert"} className={cn("m-0 text-sm font-medium", result.ok ? "text-wi-success" : "text-wi-error")}>{result.message}</p>}
     </div>
   );
 }

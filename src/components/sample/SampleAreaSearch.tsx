@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 
+import { BrandRequiredMark } from "@/components/brand/BrandRequiredMark";
 import type { IBiteshipArea } from "@/services/biteship.service";
 
 import { SAMPLE_COPY } from "./utils/sample-copy";
@@ -84,7 +85,10 @@ export function SampleAreaSearch({ values, errors, onChange }: ISampleStepProps)
     return (
       <div className="flex items-start justify-between gap-4 border-b border-brand-muted pt-2 pb-2">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[13px] leading-[18px] text-brand-muted">{delivery.area}</span>
+          <span className="text-[13px] leading-[18px] text-brand-muted">
+            {delivery.area}
+            <BrandRequiredMark />
+          </span>
           <span className="text-base leading-6">{values.areaName}</span>
         </div>
         <button type="button" onClick={clear} className="h-11 shrink-0 cursor-pointer px-1 text-[13px] font-semibold underline">
@@ -101,6 +105,7 @@ export function SampleAreaSearch({ values, errors, onChange }: ISampleStepProps)
       <div className={error === undefined ? "border-b border-brand-muted pt-2 pb-1.5" : "border-b-2 border-brand-error pt-2 pb-[5px]"}>
         <label htmlFor={inputId} className="text-[13px] leading-[18px] text-brand-muted">
           {delivery.postalCode}
+          <BrandRequiredMark />
         </label>
         <input
           id={inputId}
@@ -110,6 +115,7 @@ export function SampleAreaSearch({ values, errors, onChange }: ISampleStepProps)
           inputMode="numeric"
           autoComplete="postal-code"
           maxLength={5}
+          required
           aria-invalid={error !== undefined}
           className="m-0 w-full appearance-none rounded-none border-0 bg-transparent px-0 py-1 text-base leading-6 outline-none placeholder:text-brand-muted"
         />

@@ -54,7 +54,7 @@ export function AdminTransferDecision({ requestId, code, amount, canConfirm, can
         {canConfirm && <Button size="sm" onClick={() => show("confirm")}>Confirm</Button>}
         {canReject && <Button size="sm" variant="ghost" className="text-wi-ink-500 hover:text-wi-error" onClick={() => show("reject")}>Reject</Button>}
       </div>
-      {done !== null && <p role="status" className="m-0 text-xs text-wi-black">{done}</p>}
+      {done !== null && <p role="status" className="m-0 text-xs font-medium text-wi-success">{done}</p>}
       <AdminConfirmDialog
         open={open === "confirm"}
         onOpenChange={(isOpen) => { if (!isOpen) setOpen(null); }}

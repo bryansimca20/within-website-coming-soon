@@ -1,4 +1,7 @@
+import { BrandRequiredMark } from "@/components/brand/BrandRequiredMark";
 import { cn } from "@/lib/utils";
+
+import { SAMPLE_COPY } from "./utils/sample-copy";
 
 interface SampleChoiceGroupProps<T extends string> {
   /** Field name; also the id prefix for each option. */
@@ -16,9 +19,11 @@ interface SampleChoiceGroupProps<T extends string> {
   isLegendHidden?: boolean;
   /** One full-width chip per row, for answers that read as sentences. */
   isStacked?: boolean;
+  /** An answer is needed to go on: adds the red asterisk. */
+  isRequired?: boolean;
 }
 
-/** Single-choice question as chips: native radios, visually hidden, so keyboard and screen readers work as usual. */
+/** Single-choice question as chips under a "Pick one" hint: native radios, visually hidden, so keyboard and screen readers work as usual. */
 export function SampleChoiceGroup<T extends string>({
   name,
   legend,
@@ -30,14 +35,22 @@ export function SampleChoiceGroup<T extends string>({
   isScale = false,
   isLegendHidden = false,
   isStacked = false,
+  isRequired = false,
 }: SampleChoiceGroupProps<T>) {
   const errorId = `${name}-error`;
   const descriptionId = `${name}-description`;
-  const describedBy = [description === undefined ? null : descriptionId, error === undefined ? null : errorId].filter((id) => id !== null).join(" ");
+  const hintId = `${name}-hint`;
+  // A 1 to 5 scale reads as one answer already, so it skips the hint.
+  const hasHint = !isScale;
+  const describedBy = [hasHint ? hintId : null, description === undefined ? null : descriptionId, error === undefined ? null : errorId].filter((id) => id !== null).join(" ");
 
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0" aria-describedby={describedBy === "" ? undefined : describedBy}>
-      <legend className={cn("mb-2.5 p-0 text-[15px] leading-[22px] font-semibold", isLegendHidden && "sr-only")}>{legend}</legend>
+      <legend className={cn("p-0 text-[15px] leading-[22px] font-semibold", hasHint ? "mb-0.5" : "mb-2.5", isLegendHidden && "sr-only")}>
+        {legend}
+        {isRequired && <BrandRequiredMark />}
+      </legend>
+      {hasHint && <p id={hintId} className="m-0 text-[13px] leading-[18px] text-brand-muted">{SAMPLE_COPY.choiceHint.one}</p>}
       <div className={cn("flex flex-wrap gap-2", isScale && "grid grid-cols-5", isStacked && "flex-col flex-nowrap")}>
         {options.map((option) => {
           const id = `${name}-${option.value}`;
@@ -54,6 +67,7 @@ export function SampleChoiceGroup<T extends string>({
                 value={option.value}
                 checked={value === option.value}
                 onChange={() => onChange(option.value)}
+                required={isRequired}
                 className="absolute size-px opacity-0"
               />
               {option.label}

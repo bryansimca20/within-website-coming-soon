@@ -99,7 +99,7 @@ export function SampleFeedbackQuestion({ step, values, onChange, firstName, erro
     <div className="flex flex-col gap-7">
       <SampleStepHeading>{copy.feltQuestion}</SampleStepHeading>
       <div>
-        <SampleMultiChoiceGroup name="felt" legend={copy.pickAll} options={choiceOptions(FEEDBACK_FELT, OPTION_LABEL.felt)}
+        <SampleMultiChoiceGroup name="felt" legend={copy.feltQuestion} options={choiceOptions(FEEDBACK_FELT, OPTION_LABEL.felt)} isLegendHidden
           value={values.felt} onChange={(felt) => onChange({ felt })} error={errorFor("felt")} />
         <SampleOtherReveal isOpen={splitChoices(values.felt).includes("other")}>
           <SampleTextArea id="feltOther" name="feltOther" label={copy.feltOther} value={values.feltOther}

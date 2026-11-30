@@ -20,11 +20,11 @@ export function SampleStepShipping({ values, errors, onChange, phoneHint }: ISam
       <SampleAreaSearch values={values} errors={errors} onChange={onChange} />
       <SampleTextArea id="addressLine" name="addressLine" label={delivery.addressLine} value={values.addressLine}
         onValueChange={(addressLine) => onChange({ addressLine })} error={errors.addressLine} allowsLineBreaks
-        textAreaProps={{ autoComplete: "street-address", maxLength: 255, placeholder: delivery.addressPlaceholder }} />
+        textAreaProps={{ required: true, autoComplete: "street-address", maxLength: 255, placeholder: delivery.addressPlaceholder }} />
       <div>
         <WaitlistField id="whatsapp" name="whatsapp" label={delivery.whatsapp} value={values.whatsapp}
           onValueChange={(whatsapp) => onChange({ whatsapp })} onValueBlur={noop} error={errors.whatsapp}
-          inputProps={{ type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: delivery.whatsappPlaceholder }} />
+          inputProps={{ required: true, type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: delivery.whatsappPlaceholder }} />
         <p className="mt-1.5 mb-0 text-[13px] leading-[18px] text-brand-muted">{phoneHint ?? delivery.whatsappHint}</p>
       </div>
       <SampleTextArea id="deliveryNote" name="deliveryNote" label={delivery.deliveryNote} value={values.deliveryNote}

@@ -1,5 +1,6 @@
 import type { ChangeEvent, FocusEvent, InputHTMLAttributes, RefObject } from "react";
 
+import { BrandRequiredMark } from "@/components/brand/BrandRequiredMark";
 import { cn } from "@/lib/utils";
 
 interface WaitlistFieldProps {
@@ -18,7 +19,7 @@ interface WaitlistFieldProps {
   error?: string;
   /** Lets the sheet put the cursor here when it opens on desktop. */
   inputRef?: RefObject<HTMLInputElement | null>;
-  /** Native input attributes: type, autocomplete, keyboard hints, placeholder. */
+  /** Native input attributes: type, autocomplete, keyboard hints, placeholder. `required` adds the red asterisk. */
   inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
@@ -55,6 +56,7 @@ export function WaitlistField({
       >
         <label htmlFor={id} className="text-[13px] leading-[18px] text-brand-muted">
           {label}
+          {inputProps?.required === true && <BrandRequiredMark />}
         </label>
         <div className="flex items-center gap-0.5">
           {prefix !== undefined && (
