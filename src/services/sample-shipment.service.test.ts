@@ -27,6 +27,11 @@ function order(patch: Partial<IBiteshipOrder> = {}): IBiteshipOrder {
   };
 }
 
+/** The request's own code in its Biteship reference: the first six characters of its id, in capitals. */
+function code(requestId: string): string {
+  return requestId.slice(0, 6).toUpperCase();
+}
+
 beforeEach(async () => {
   process.env.SAMPLE_ORIGIN_CONTACT_NAME = "WITHIN";
   process.env.SAMPLE_ORIGIN_CONTACT_PHONE = "+628111111111";
@@ -61,8 +66,14 @@ async function bookOne(): Promise<SampleShipment> {
 }
 
 describe("SampleShipmentService.referenceId", () => {
-  test("appends the attempt to the box label", () => {
-    expect(SampleShipmentService.referenceId("B01-042", 1)).toBe("B01-042-1");
+  test("appends the attempt and the request's own code to the box label", () => {
+    expect(SampleShipmentService.referenceId("B01-042", 1, "3f9a2c1e-0b7d-4c55-9a1e-2d6f8b0c4e11")).toBe("B01-042-1-3F9A2C");
+  });
+
+  test("differs for a new request that reuses a deleted request's box number", () => {
+    const first = SampleShipmentService.referenceId("B01-042", 1, "3f9a2c1e-0b7d-4c55-9a1e-2d6f8b0c4e11");
+    const second = SampleShipmentService.referenceId("B01-042", 1, "8d41e07b-55c2-4a0e-b3f1-7e9c2a6d1f08");
+    expect(second).not.toBe(first);
   });
 });
 
@@ -78,7 +89,7 @@ describe("SampleShipmentService.bookRun", () => {
     const shipment = await SampleShipmentService.latestForRequest(db, paid.id);
     expect(shipment).toMatchObject({
       attempt: 1,
-      referenceId: "B01-001-1",
+      referenceId: `B01-001-1-${code(paid.id)}`,
       biteshipOrderId: "order-1",
       waybillId: "JNE123",
       trackingLink: "https://track/JNE123",
@@ -90,7 +101,7 @@ describe("SampleShipmentService.bookRun", () => {
     });
     expect(createOrder).toHaveBeenCalledWith(
       expect.objectContaining({
-        referenceId: "B01-001-1",
+        referenceId: `B01-001-1-${code(paid.id)}`,
         courierCompany: "jne",
         destination: expect.objectContaining({ areaId: paid.areaId, email: paid.email }),
         origin: expect.objectContaining({ areaId: "origin-area" }),
@@ -176,7 +187,7 @@ describe("SampleShipmentService.bookRun", () => {
     );
 
     const latest = await SampleShipmentService.latestForRequest(db, paid.id);
-    expect(latest).toMatchObject({ attempt: 2, referenceId: "B01-001-2", biteshipOrderId: "order-2", deliveryType: "scheduled" });
+    expect(latest).toMatchObject({ attempt: 2, referenceId: `B01-001-2-${code(paid.id)}`, biteshipOrderId: "order-2", deliveryType: "scheduled" });
     expect(latest?.scheduledFor).toEqual(new Date("2026-10-28T03:00:00.000Z"));
     expect(await SampleShipmentService.listAttempts(db, paid.id)).toHaveLength(2);
   });

@@ -159,7 +159,7 @@ export function SampleFeedbackForm({ code, firstName, initialRating }: SampleFee
         </div>
         <WaitlistField id="email" name="email" label={copy.emailLabel} value={values.email}
           onValueChange={(email) => change({ email })} onValueBlur={() => undefined} error={error?.message}
-          inputProps={{ type: "email", inputMode: "email", autoComplete: "email", autoCapitalize: "none", placeholder: copy.emailPlaceholder }} />
+          inputProps={{ required: true, type: "email", inputMode: "email", autoComplete: "email", autoCapitalize: "none", placeholder: copy.emailPlaceholder }} />
         {honeypot}
         {submitButton(isPending ? copy.checking : copy.emailButton)}
       </form>

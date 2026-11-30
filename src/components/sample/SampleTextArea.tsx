@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent, TextareaHTMLAttributes } from "react";
 
+import { BrandRequiredMark } from "@/components/brand/BrandRequiredMark";
 import { cn } from "@/lib/utils";
 
 interface SampleTextAreaProps {
@@ -16,7 +17,7 @@ interface SampleTextAreaProps {
   error?: string;
   /** Lets Enter add a new line. Off by default, so Enter moves on like a one-line field. */
   allowsLineBreaks?: boolean;
-  /** Native attributes: placeholder, autocomplete, maxLength. */
+  /** Native attributes: placeholder, autocomplete, maxLength. `required` adds the red asterisk. */
   textAreaProps?: TextareaHTMLAttributes<HTMLTextAreaElement>;
 }
 
@@ -40,6 +41,7 @@ export function SampleTextArea({ id, name, label, value, onValueChange, error, a
       >
         <label htmlFor={id} className="text-[13px] leading-[18px] text-brand-muted">
           {label}
+          {textAreaProps?.required === true && <BrandRequiredMark />}
         </label>
         <textarea
           {...textAreaProps}

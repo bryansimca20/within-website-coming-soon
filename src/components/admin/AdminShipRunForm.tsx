@@ -48,11 +48,11 @@ export function AdminShipRunForm({ rows, isSingle = false }: AdminShipRunFormPro
         <span className="text-xs text-wi-ink-500">Jakarta time. Labels print from the Biteship dashboard.</span>
       </fieldset>
 
-      {state !== null && "error" in state && <p role="alert" className="m-0 text-sm text-wi-black">{state.error}</p>}
+      {state !== null && "error" in state && <p role="alert" className="m-0 text-sm font-medium text-wi-error">{state.error}</p>}
       {state !== null && "results" in state && (
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
           {state.results.map((result) => (
-            <li key={result.requestId} className="wi-readout">{result.boxLabel}: {result.ok ? `booked, waybill ${result.waybillId ?? "pending"}` : result.error}</li>
+            <li key={result.requestId} className={cn("wi-readout", result.ok ? "text-wi-success" : "text-wi-error")}>{result.boxLabel}: {result.ok ? `booked, waybill ${result.waybillId ?? "pending"}` : result.error}</li>
           ))}
         </ul>
       )}

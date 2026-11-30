@@ -165,7 +165,7 @@ WITHIN is quiet. The product is a black sachet with one orange flavour, and the 
 - **Flavor Orange** (`#ff8326`): The one accent. Used for the single most important action on a view (the waitlist button, the "Pay shipping" button), a highlighted stat, or the orbit glow. Text on it is always Ink (7.1:1). Orange text on white fails contrast (2.5:1), so never set text in orange.
 
 ### Status
-- **Error Red** (`#d0312d`, `brand-error`): Errors only. The message under a field and the field's 2px error underline, plus form-level and loading failures. 5.05:1 on white, so it passes for 13px text. Never a button, a highlight or decoration, and never mixed up with Flavor Orange.
+- **Error Red** (`#d0312d`, `brand-error`): Errors only. The message under a field and the field's 2px error underline, plus form-level and loading failures. One exception: the asterisk after a required field's label or question (founder decision, 2026-11-30). 5.05:1 on white, so it passes for 13px text. Never a button, a highlight or decoration, and never mixed up with Flavor Orange.
 
 ### Derived neutrals
 - **Muted** (`#6b6b6b`): Captions, field labels, hints, step counters, section labels on white.
@@ -176,7 +176,7 @@ WITHIN is quiet. The product is a black sachet with one orange flavour, and the 
 
 **Emphasis is weight, never colour.** Bold a phrase; don't tint it.
 
-**Red means something went wrong.** Error Red is the only colour that carries a status, and it appears only next to the thing that needs fixing.
+**Red means something went wrong.** Error Red is the only colour that carries a status, and it appears only next to the thing that needs fixing. The required-field asterisk is the one exception.
 
 ## Typography
 
@@ -240,9 +240,12 @@ Flat. Layers come from Ink rules and white space, not shadows. The one exception
 ### Fields
 - Underlined, no box: 13px muted label above, 16px input, 1px Muted underline. Error: 2px Error Red underline and a 13px semibold Error Red message below. Hints sit below in 13px Muted.
 - Never use the placeholder as the label.
+- A required field's label ends in an Error Red asterisk (`BrandRequiredMark`). An optional one says "(optional)" instead. When the step heading is itself the question, the asterisk sits on the heading.
 
 ### Choice chips
 - Native radios, visually hidden, inside 44px-tall bordered labels. Selected: Ink fill, Mist text. Pressing scales to 0.97.
+- Every chip question has a 13px Muted line under it: "Pick one" or "Pick all that apply". A 1 to 5 scale skips it.
+- Pick-all chips are native checkboxes and carry a 16px square tick box before the label, so they read differently from pick-one chips at a glance. The box takes the chip's text colour and draws its tick on when picked.
 
 ### Progress (the `/sample` steps)
 - Back at the top left. Under it, five 4px bars in a row: reached steps fill Ink from the left, the rest stay Mist. Under them, the step name (label style) and "Step N of 5".

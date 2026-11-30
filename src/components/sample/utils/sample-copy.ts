@@ -136,16 +136,17 @@ export const SAMPLE_COPY = {
   back: "Back",
   opening: "Opening payment",
   payShipping: "Pay shipping",
+  /** The line under every chip question, so one-answer and many-answer questions read differently at a glance. */
+  choiceHint: { one: "Pick one", all: "Pick all that apply" },
   training: {
-    trainingTypes: "Pick all that apply.",
     trainingPrimary: "Which do you do most?",
     runClub: "Club, crew or community (optional)",
     runClubPlaceholder: "Club or crew name",
     sessionsPerWeek: "How many times a week do you train, all together?",
     sessionLength: "How long is a typical session?",
     heardFrom: "How did you hear about us?",
-    whyReasons: "Why do you want to try it? Pick all that apply.",
-    hopes: "What do you hope it does for you? Pick all that apply.",
+    whyReasons: "Why do you want to try it?",
+    hopes: "What do you hope it does for you?",
     other: "Tell us more",
   },
   delivery: {
@@ -285,7 +286,6 @@ export const SAMPLE_COPY = {
     effectivenessHigh: "Very effective",
     feltQuestion: "How did you feel after drinking it?",
     feltOther: "Tell us more",
-    pickAll: "Pick all that apply.",
     finish: "Finish",
     saving: "Saving",
     thanksHeadline: "Thank you.",

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { SampleFeedbackRow, SamplePayment, SampleRequest, SampleShipment, SampleWebhookEvent } from "@/db/schema";
 
 import { formatJakarta } from "@/components/sample/utils/jakarta-date";
+import { cn } from "@/lib/utils";
 
 import { AdminRowActions } from "./AdminRowActions";
 import { AdminStatusPill } from "./AdminStatusPill";
@@ -91,7 +92,7 @@ export function AdminSampleDetail({ request, boxLabel, payments, shipments, feed
       </Card>}
       <Card title="Feedback">{feedback === null ? <p className="m-0 text-wi-ink-500">None yet.</p> : <Fields entries={Object.entries(feedback)} />}</Card>
       <Card title={`Webhook events (${events.length})`}>
-        {events.map((event) => <p key={event.id} className="wi-readout m-0 text-xs">{event.receivedAt.toISOString()} {event.provider} {event.error ?? "ok"}</p>)}
+        {events.map((event) => <p key={event.id} className={cn("wi-readout m-0 text-xs", event.error !== null && "text-wi-error")}>{event.receivedAt.toISOString()} {event.provider} {event.error ?? "ok"}</p>)}
       </Card>
       <Card title="Test order">
         <form action={setTestRequestAction.bind(null, request.id, !request.isTest)} className="flex flex-col gap-2">
