@@ -33,6 +33,7 @@ export function SampleFeedbackStars({ value, onChange, error }: SampleFeedbackSt
               value={String(stars)}
               checked={rating === stars}
               onChange={() => onChange(String(stars))}
+              required
               aria-label={copy.starLabel(stars)}
               className="absolute size-px opacity-0"
             />

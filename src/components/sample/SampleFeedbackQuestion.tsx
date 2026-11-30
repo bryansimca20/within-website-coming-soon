@@ -41,7 +41,7 @@ function ScoreScale({ name, legend, low, high, value, onChange, error }: {
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <SampleChoiceGroup name={name} legend={legend} options={SCORE_OPTIONS} isScale value={value} onChange={onChange} error={error} />
+      <SampleChoiceGroup name={name} legend={legend} options={SCORE_OPTIONS} isScale isRequired value={value} onChange={onChange} error={error} />
       <p className="m-0 flex justify-between text-[13px] leading-[18px] text-brand-muted">
         <span>{low}</span>
         <span>{high}</span>
@@ -58,13 +58,13 @@ export function SampleFeedbackQuestion({ step, values, onChange, firstName, erro
     return (
       <div className="flex flex-col gap-9">
         <div className="flex flex-col items-center gap-4 text-center">
-          <SampleStepHeading>{firstName === null ? copy.ratingQuestion : copy.ratingQuestionNamed(firstName)}</SampleStepHeading>
+          <SampleStepHeading isRequired>{firstName === null ? copy.ratingQuestion : copy.ratingQuestionNamed(firstName)}</SampleStepHeading>
           <SampleFeedbackStars value={values.rating} onChange={(rating) => onChange({ rating })} error={errorFor("rating")} />
         </div>
         <SampleTextArea id="review" name="review" label={copy.reviewLabel} value={values.review} allowsLineBreaks
           onValueChange={(review) => onChange({ review })} error={errorFor("review")}
-          textAreaProps={{ maxLength: REVIEW_MAX_LENGTH, placeholder: copy.reviewPlaceholder, rows: 4 }} />
-        <SampleChoiceGroup name="shareConsent" legend={copy.shareQuestion} options={SHARE_OPTIONS} isStacked description={copy.shareNote}
+          textAreaProps={{ required: true, maxLength: REVIEW_MAX_LENGTH, placeholder: copy.reviewPlaceholder, rows: 4 }} />
+        <SampleChoiceGroup name="shareConsent" legend={copy.shareQuestion} options={SHARE_OPTIONS} isStacked isRequired description={copy.shareNote}
           value={values.shareConsent} onChange={(shareConsent) => onChange({ shareConsent })} error={errorFor("shareConsent")} />
       </div>
     );
@@ -97,13 +97,13 @@ export function SampleFeedbackQuestion({ step, values, onChange, firstName, erro
 
   return (
     <div className="flex flex-col gap-7">
-      <SampleStepHeading>{copy.feltQuestion}</SampleStepHeading>
+      <SampleStepHeading isRequired>{copy.feltQuestion}</SampleStepHeading>
       <div>
-        <SampleMultiChoiceGroup name="felt" legend={copy.feltQuestion} options={choiceOptions(FEEDBACK_FELT, OPTION_LABEL.felt)} isLegendHidden
+        <SampleMultiChoiceGroup name="felt" legend={copy.feltQuestion} options={choiceOptions(FEEDBACK_FELT, OPTION_LABEL.felt)} isLegendHidden isRequired
           value={values.felt} onChange={(felt) => onChange({ felt })} error={errorFor("felt")} />
         <SampleOtherReveal isOpen={splitChoices(values.felt).includes("other")}>
           <SampleTextArea id="feltOther" name="feltOther" label={copy.feltOther} value={values.feltOther}
-            onValueChange={(feltOther) => onChange({ feltOther })} error={errorFor("feltOther")} textAreaProps={{ maxLength: 100 }} />
+            onValueChange={(feltOther) => onChange({ feltOther })} error={errorFor("feltOther")} textAreaProps={{ required: true, maxLength: 100 }} />
         </SampleOtherReveal>
       </div>
     </div>
