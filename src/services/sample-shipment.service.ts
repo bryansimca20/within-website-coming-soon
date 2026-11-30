@@ -43,9 +43,12 @@ const JAKARTA_OFFSET = "+07:00";
 
 /** Biteship orders for requests: booking runs, applying what Biteship reports, email guards. */
 export class SampleShipmentService {
-  /** `B01-042-1`: Biteship's reference id, unique per attempt. */
-  static referenceId(boxLabel: string, attempt: number): string {
-    return `${boxLabel}-${attempt}`;
+  /**
+   * `B01-042-1-3F9A2C`: Biteship's reference id, unique per attempt. The request's own code keeps it unique when a
+   * deleted request's box number is reused, and stays the same on a retry, so Biteship still refuses a double booking.
+   */
+  static referenceId(boxLabel: string, attempt: number, requestId: string): string {
+    return `${boxLabel}-${attempt}-${requestId.slice(0, 6).toUpperCase()}`;
   }
 
   /** Books one Biteship order per request. One failure never stops the others. */
@@ -74,7 +77,7 @@ export class SampleShipmentService {
         continue;
       }
       const attempt = attempts.length + 1;
-      const referenceId = SampleShipmentService.referenceId(boxLabel, attempt);
+      const referenceId = SampleShipmentService.referenceId(boxLabel, attempt, requestId);
       const booked = await BiteshipService.createOrder({
         referenceId,
         courierCompany,
