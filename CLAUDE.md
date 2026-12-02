@@ -36,7 +36,7 @@ Node `>= 20.9`. Secrets live in `.env.local` locally and in Vercel settings for 
 - **Styling:** Tailwind CSS 4, configured in CSS through `@theme` in [globals.css](src/app/globals.css) · shadcn/ui (`base-nova`, on Base UI rather than Radix) · `@phosphor-icons/react`
 - **Motion and 3D:** `motion` · `three`
 - **Data:** Postgres (Neon) · Drizzle ORM · **Testing:** Vitest + PGlite
-- **Third parties:** Shopify Admin API · Midtrans (a batch can take a manual bank transfer instead, see [sampling-program.md](docs/sampling-program.md)) · Biteship · Resend · BotID · Vercel Analytics and Cron
+- **Third parties:** Shopify Admin API · Midtrans or Xendit (a batch can take a manual bank transfer instead, see [sampling-program.md](docs/sampling-program.md)) · Biteship · Resend · BotID · Vercel Analytics and Cron
 - **Auth:** `iron-session` founder cookie, no user accounts · **Forms:** native forms + Server Actions, `zod` on the sampling forms
 
 **Do NOT use without asking:**
@@ -174,7 +174,7 @@ Rules:
 
 Do NOT change without explicit instruction:
 - Design tokens in [globals.css](src/app/globals.css), and the logo assets.
-- Payment, webhook-verification and session code: `midtrans.service.ts`, `webhook-handlers.service.ts`, `admin-session.ts`, `src/proxy.ts`.
+- Payment, webhook-verification and session code: `midtrans.service.ts`, `xendit.service.ts`, `webhook-handlers.service.ts`, `admin-session.ts`, `src/proxy.ts`.
 - A batch's id once it has requests. It lives on in box labels, Midtrans, Biteship and Shopify.
 - `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `components.json`, `vercel.json`, `drizzle.config.ts`.
 - `.env*`: never commit, never echo.

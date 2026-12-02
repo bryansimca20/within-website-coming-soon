@@ -13,6 +13,8 @@ Secrets live in `.env.local` (gitignored) locally and in Vercel project settings
 | `MIDTRANS_SERVER_KEY` | Snap transactions and notification signature checks |
 | `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | Public by design: snap.js `data-client-key` |
 | `NEXT_PUBLIC_MIDTRANS_ENV` | `sandbox` or `production`; picks both Midtrans hosts |
+| `XENDIT_SECRET_KEY` | Xendit Payment Sessions: create, read, cancel. A test key (`xnd_development_…`) works in test mode, a live key in live mode, on the same host. Server-only |
+| `XENDIT_CALLBACK_TOKEN` | Xendit's webhook verification token (Dashboard, Webhook settings, per mode). While either Xendit key is empty, admin refuses to switch a batch to Xendit. Without this token the webhook answers 401; without the secret key it answers 500 (the session cannot be re-read) and Xendit retries |
 | `BITESHIP_API_KEY` | Area search, rates, orders |
 | `BITESHIP_WEBHOOK_TOKEN` | Secret `?token=` on the Biteship webhook URL (Biteship signs nothing) |
 | `SAMPLE_ORIGIN_CONTACT_NAME`, `_PHONE`, `_ADDRESS`, `_AREA_ID`, `_POSTAL_CODE`, `_NOTE` | The BSD office as Biteship origin (all prefixed `SAMPLE_ORIGIN_`) |
@@ -25,7 +27,17 @@ Secrets live in `.env.local` (gitignored) locally and in Vercel project settings
 
 Every absolute URL the site emits (metadata, emails, the Snap finish callback) is built from `SITE_URL` in [site.ts](../src/lib/site.ts), which follows the deployment: `https://www.getwithin.id` in production, the branch host on a Vercel preview, localhost in dev.
 
-Set `NEXT_PUBLIC_SITE_URL` only for a custom staging domain, scoped to that environment and never to Production + Preview together. It is not needed otherwise. The card's QR and the Midtrans and Biteship webhook URLs are fixed outside the code.
+Set `NEXT_PUBLIC_SITE_URL` only for a custom staging domain, scoped to that environment and never to Production + Preview together. It is not needed otherwise. The card's QR and the Midtrans, Xendit and Biteship webhook URLs are fixed outside the code.
+
+## Xendit
+
+| Where | `XENDIT_SECRET_KEY` | `XENDIT_CALLBACK_TOKEN` | Xendit dashboard webhook URL for Payment Session events |
+| --- | --- | --- | --- |
+| Vercel Production | live secret key | live webhook token | Live mode: `https://www.getwithin.id/api/webhooks/xendit` |
+| Vercel Preview and staging | test secret key | test webhook token | Test mode: `https://staging.getwithin.id/api/webhooks/xendit` |
+| Local `.env.local` | test secret key | test webhook token | none; the status page asks Xendit on load |
+
+Always `www`: the apex `getwithin.id` 308-redirects. The secret key needs permission to create, read and cancel Payment Sessions. Before saving a webhook URL, look at the dashboard's webhook page: Xendit sends each event type to one URL, so if one is already set for Payment Session (or Invoice) events, for example by a Shopify integration, stop and decide with the founder.
 
 ## Shopify
 

@@ -8,7 +8,8 @@ import { SampleSnapScript } from "./SampleSnapScript";
 
 interface SamplePageProps {
   state: SamplePageState;
-  snapScriptUrl: string;
+  /** Midtrans batches only. */
+  snapScriptUrl: string | null;
 }
 
 /** `/sample`: the batch it serves, as coming soon, the intro and five-step request, or the claimed notice. */
@@ -18,7 +19,7 @@ export function SamplePage({ state, snapScriptUrl }: SamplePageProps) {
       {state.kind === "upcoming" && <SampleComingSoon batch={state.batch} />}
       {state.kind === "open" && (
         <>
-          <SampleSnapScript src={snapScriptUrl} />
+          {snapScriptUrl !== null && <SampleSnapScript src={snapScriptUrl} />}
           <SampleRequestForm batch={state.batch} />
         </>
       )}

@@ -138,7 +138,7 @@ export async function rejectTransferAction(requestId: string, note: string): Pro
   return result.ok ? { ok: true, message: "Rejected. The box is back in the batch." } : { ok: false, message: result.message };
 }
 
-/** Marks a request cancelled with a note and stops its open payment. Refunds happen in the Midtrans dashboard. */
+/** Marks a request cancelled with a note and stops its open payment. Refunds happen in the provider's dashboard. */
 export async function cancelRequestAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const requestId = String(formData.get("requestId") ?? "");

@@ -15,13 +15,18 @@ Samples go out in numbered batches (Batch 01 was 100 boxes of three sachets, fre
        │                                same-email unpaid hold replaced, paid duplicate refused,
        │                                capacity checked, next box number taken, bank-transfer code issued
        ├─ Midtrans batch: SamplePaymentService.createAttempt   Midtrans Snap, expiry = minutes left in the hold
+       ├─ Xendit batch: SamplePaymentService.createAttempt     Xendit session (QRIS only), closes with the hold;
+       │                                the browser goes to Xendit's page, which returns to the status page
        ├─ Bank-transfer batch: payment-instructions email, then the form goes to the status page
        └─ Shopify customerCreate        tags prelaunch, coming-soon, sampling-<batch id>, ref-<slug>;
                                         SUBSCRIBED only if they ticked the optional launch email
-/sample/r/[token]                       status page; Midtrans: "Pay now" = reopenPaymentAction;
+/sample/r/[token]                       status page; Midtrans or Xendit: "Pay now" = reopenPaymentAction;
+                                        Xendit: on load, a pending session is re-read from Xendit (syncPendingXendit);
                                         bank transfer: Pay (account, code), "I've transferred" =
                                         reportTransferAction, then Send proof (WhatsApp)
 POST /api/webhooks/midtrans             signature checked, attempt updated, paid email once
+POST /api/webhooks/xendit               callback token checked (401 otherwise), body stored, session re-fetched
+                                        from Xendit, attempt updated, paid email once
 admin "Book selected"                   SampleShipmentService.bookRun, one Biteship order each
 POST /api/webhooks/biteship?token=      order re-fetched from Biteship, shipped/delivered email once
 /sample/feedback[?code=]                QR landing; matched by token, else by email
@@ -39,9 +44,11 @@ POST /api/webhooks/biteship?token=      order re-fetched from Biteship, shipped/
 /admin/seeded/export (+ /registrations, /feedback)  the seeded CSVs
 ```
 
-## Payment methods: Midtrans or bank transfer
+## Payment methods: Midtrans, Xendit or bank transfer
 
-Each batch has a `payment_method` (`midtrans`, the default, or `bank_transfer`), chosen in its admin header. It decides only what a new claim gets; every request keeps its own method, read from the request: one with a `payment_code` is a bank transfer. The status page, Confirm, Reject, the resend buttons and `reopenPaymentAction` all branch on the request, never the batch. Bank transfer exists because Midtrans and Xendit approval stalled (2026-11-23); the Midtrans path is unchanged.
+Each batch has a `payment_method` (`midtrans`, the default, `xendit` or `bank_transfer`), chosen in its admin header. It decides only what a new claim gets; every request keeps its own method, read from the request: one with a `payment_code` is a bank transfer, and any other request uses the provider of its latest payment attempt (`sample_payments.provider`), so a Midtrans request stays on Midtrans after its batch switches. The status page, Confirm, Reject, the resend buttons and `reopenPaymentAction` all branch on the request, never the batch. Bank transfer exists because Midtrans and Xendit approval stalled (2026-11-23); Xendit was added on 2026-12-02 because Xendit's QRIS was live while Midtrans's was still activating. The Midtrans path is unchanged.
+
+**Xendit** (`XenditService`, Payment Sessions API, no SDK): QRIS only, through Xendit's hosted checkout. A claim opens a session for the courier fee whose `expires_at` is the hold's end, `reference_id` our order id, and both return URLs the status page; the browser goes straight to its `payment_link_url` (no sheet, no snap.js). Switching a batch to Xendit is refused while `XENDIT_SECRET_KEY` or `XENDIT_CALLBACK_TOKEN` is empty in that deployment. The status page re-reads a pending Xendit session on load (waiting at most 3 seconds), so a sampler back from paying sees Paid before the webhook lands (and local dev, which gets no webhooks, works). It does so for a hold that just lapsed too: the session closes with the hold, so a payment in its last seconds can arrive after it. Pay now reuses a session Xendit still reports `ACTIVE`, otherwise opens a new one while the hold stands. Replacing a hold or cancelling a request cancels its open session. Refunds happen in the Xendit dashboard, or by bank transfer if Xendit cannot refund the QRIS payment. Once a Xendit batch has requests, do not roll Vercel back past this change: older code treats a Xendit request as a Midtrans one.
 
 - **Switching** (`SampleBatchService.setPaymentMethod`, batch row locked): refused for a closed batch, and while the batch holds any unpaid live request (an unlapsed `pending_payment` or any `awaiting_confirmation`, test rows included; lapsed holds are expired first). Switching to bank transfer is also refused while any of the env vars `BANK_NAME`, `BANK_ACCOUNT_HOLDER`, `BANK_ACCOUNT_NUMBER` or `WHATSAPP_NUMBER` is empty in that deployment, so a deploy can never show placeholder bank details. They are read server-side by `readBankTransferDetails()` in `src/app/utils/bank-transfer.ts`, which also holds the 24-hour confirmation promise. Staging can use a test WhatsApp number; a change takes effect on the next deploy.
 - **The code:** 6 characters from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (no 0, O, 1, I), no dash, unique. One code does every job: the Berita Transfer note, the order id in the WhatsApp message, the admin search key (any case, spaces trimmed).
@@ -53,11 +60,11 @@ Each batch has a `payment_method` (`midtrans`, the default, or `bank_transfer`),
 
 ## Holds, webhooks and failures
 
-- A request's 24-hour hold is ours; a Midtrans attempt lapsing (QRIS defaults to 15 minutes) ends only that attempt. `pending_payment` becomes `expired` lazily, whenever the count or a status page is read. The only cron is the check-in reminder.
-- Webhook bodies are stored in `sample_webhook_events` before processing and answered 500 if processing fails, so the provider retries. Midtrans is trusted only after its SHA512 signature, and unsigned bodies are logged, not stored; Biteship bodies are never trusted, the order is re-fetched. A paid request is never moved backwards, and each once-only email has a guard column (`paid_email_sent_at`, `shipped_email_sent_at`, `delivered_email_sent_at`). The daily cron retries a failed paid email.
+- A request's 24-hour hold is ours; a Midtrans or Xendit attempt lapsing (Midtrans QRIS defaults to 15 minutes) ends only that attempt. `pending_payment` becomes `expired` lazily, whenever the count or a status page is read. The only cron is the check-in reminder.
+- Webhook bodies are stored in `sample_webhook_events` before processing and answered 500 if processing fails, so the provider retries. Midtrans is trusted only after its SHA512 signature, and unsigned bodies are logged, not stored; Xendit is trusted only with the right `x-callback-token`, and even then the session is re-fetched from Xendit; Biteship bodies are never trusted, the order is re-fetched. A paid request is never moved backwards, and each once-only email has a guard column (`paid_email_sent_at`, `shipped_email_sent_at`, `delivered_email_sent_at`). The daily cron retries a failed paid email.
 - The courier fee comes from the server's own Biteship quote, never from the form.
-- A settlement on a cancelled request, or for an email that already owns a box, does not pay it: the request's admin note says `REFUND DUE` with the order id, for a founder to refund in Midtrans. Replacing a hold or cancelling a request also cancels its open Midtrans order.
-- `MidtransService.createSnapTransaction`, `BiteshipService.createOrder` and `EmailService.send` never throw; they log and return null or false. A thrown error there once left unpaid holds occupying slots.
+- A settlement on a cancelled request, or for an email that already owns a box, does not pay it: the request's admin note says `REFUND DUE` with the order id (once per order id, however often the provider repeats itself), for a founder to refund in Midtrans or Xendit. So does a second attempt that settles on a request another attempt already paid; the first payment keeps the box. Replacing a hold or cancelling a request also cancels its open Midtrans order or Xendit session.
+- `MidtransService.createSnapTransaction`, the `XenditService` calls, `BiteshipService.createOrder` and `EmailService.send` never throw; they log and return null or false. A thrown error there once left unpaid holds occupying slots.
 
 ## Check-ins and reviews
 
@@ -87,7 +94,7 @@ Each batch has a `payment_method` (`midtrans`, the default, or `bank_transfer`),
 ## Test orders
 
 - `sample_requests.is_test`. Set automatically when `requestSampleAction` runs with a valid admin session (`isAdmin()`), or by hand with "Mark as test" / "Unmark test" on the request detail (`setTestRequestAction`) for a partner who was not logged in.
-- The full real flow still runs: Midtrans, Biteship, emails, webhooks, check-in, reminder cron. The charge and the courier booking are real; refund in Midtrans.
+- The full real flow still runs: Midtrans or Xendit, Biteship, emails, webhooks, check-in, reminder cron. The charge and the courier booking are real; refund in the provider's dashboard (or by bank transfer if Xendit cannot refund a QRIS payment).
 - Excluded: batch capacity and the public claimed notice, one-email-one-sample against real requests (a test is blocked only by other tests, use `+alias` emails), overview, delivery board, review score, `/admin/reviews`, batch request counts, both CSV exports. A test still takes a box number, and still shows in the batch request list with a "Test" pill.
 - Shopify `customerCreate` is skipped when flagged at claim. Flagging later undoes nothing; delete the customer by hand.
 

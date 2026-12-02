@@ -17,8 +17,10 @@ export enum SampleRequestOutcome {
 export type SampleRequestState =
   | {
       outcome: SampleRequestOutcome.Pay;
-      snapToken: string;
-      snapRedirectUrl: string;
+      /** Null for a Xendit attempt: the browser goes straight to `paymentUrl`. */
+      snapToken: string | null;
+      /** The provider's hosted payment page. */
+      paymentUrl: string;
       statusUrl: string;
       boxLabel: string;
     }
@@ -50,7 +52,7 @@ export enum ReopenOutcome {
 
 /** What the reopen action hands back to the status page. */
 export type ReopenPaymentState =
-  | { outcome: ReopenOutcome.Pay; snapToken: string; snapRedirectUrl: string }
+  | { outcome: ReopenOutcome.Pay; snapToken: string | null; paymentUrl: string }
   | { outcome: ReopenOutcome.Lapsed }
   | { outcome: ReopenOutcome.NotPending }
   | { outcome: ReopenOutcome.Error; message: string };

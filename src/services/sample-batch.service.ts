@@ -15,6 +15,7 @@ import {
 } from "@/db/schema";
 
 import { SampleRequestService } from "./sample-request.service";
+import { XenditService } from "./xendit.service";
 
 /** One batch with the counts the Batches page shows. */
 export interface IBatchSummary {
@@ -154,14 +155,16 @@ export class SampleBatchService {
 
   /**
    * Sets how a batch's new claims pay. Refused for a closed batch, while any request in it (test rows included)
-   * still holds a box unpaid, and for bank transfer until the bank details and WhatsApp number are filled in.
+   * still holds a box unpaid, for bank transfer until the bank details and WhatsApp number are filled in, and
+   * for Xendit until this deployment has its keys.
    */
   static async setPaymentMethod(
     db: SampleDatabase,
     batchId: string,
     method: SamplePaymentMethod,
     now: Date,
-    details: IBankTransferDetails = readBankTransferDetails()
+    details: IBankTransferDetails = readBankTransferDetails(),
+    xenditReady: boolean = XenditService.isConfigured()
   ): Promise<SetPaymentMethodResult> {
     return db.transaction(async (tx) => {
       // Same row lock a claim takes, so no hold can land between the unpaid check and the write.
@@ -186,6 +189,9 @@ export class SampleBatchService {
       }
       if (method === "bank_transfer" && !isBankTransferReady(details)) {
         return { ok: false, message: "Bank details or the WhatsApp number for proofs are missing." };
+      }
+      if (method === "xendit" && !xenditReady) {
+        return { ok: false, message: "Xendit keys are missing in this deployment." };
       }
       await tx.update(sampleBatches).set({ paymentMethod: method }).where(eq(sampleBatches.id, batchId));
       return { ok: true };

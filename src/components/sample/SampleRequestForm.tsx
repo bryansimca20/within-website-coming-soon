@@ -109,6 +109,8 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
         if (result.outcome === SampleRequestOutcome.Transfer) return router.push(result.statusUrl);
         if (result.outcome === SampleRequestOutcome.Pay) {
           trackSampleEvent(SampleEvent.PaymentOpened);
+          // Xendit has no sheet: its hosted page takes over the tab and returns to the status page.
+          if (result.snapToken === null) return window.location.assign(result.paymentUrl);
           if (!openSnap(result.snapToken, () => router.push(result.statusUrl))) router.push(result.statusUrl);
           return;
         }
@@ -187,6 +189,7 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
       {serverError !== null && <p role="alert" className="m-0 text-[13px] leading-[18px] font-semibold text-brand-error">{serverError}</p>}
 
       <SampleSubmitButton label={buttonLabel} disabled={isPending || (isLast && !(fee > 0))} isLast={isLast} />
+      {isLast && batch.paymentMethod === "xendit" && <p className="-mt-5 mb-0 text-[13px] leading-[18px] text-brand-muted">{SAMPLE_COPY.xenditNote}</p>}
     </form>
   );
 }

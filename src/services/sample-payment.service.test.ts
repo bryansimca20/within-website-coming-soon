@@ -56,7 +56,7 @@ describe("SamplePaymentService.buildOrderId", () => {
 
 describe("SamplePaymentService.createAttempt", () => {
   test("stores a pending attempt at the courier fee with the minutes left in the hold", async () => {
-    const payment = await SamplePaymentService.createAttempt(db, request, batch, minutesAfter(20), FINISH_URL);
+    const payment = await SamplePaymentService.createAttempt(db, request, batch, minutesAfter(20), FINISH_URL, "midtrans");
 
     expect(payment).toMatchObject({ grossAmount: 10000, status: "pending", snapToken: "snap-token" });
     expect(payment?.midtransOrderId).toMatch(/^WS-B01-001-[A-Z0-9]{6}$/);
@@ -68,14 +68,14 @@ describe("SamplePaymentService.createAttempt", () => {
   test("returns null and stores nothing when Midtrans fails", async () => {
     createSnap.mockResolvedValue(null);
 
-    expect(await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL)).toBeNull();
+    expect(await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans")).toBeNull();
     expect(await SamplePaymentService.latestForRequest(db, request.id)).toBeNull();
   });
 });
 
 describe("SamplePaymentService.reopen", () => {
   test("hands back the open attempt while it is still pending", async () => {
-    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
 
     const result = await SamplePaymentService.reopen(db, request, batch, minutesAfter(10), FINISH_URL);
 
@@ -86,7 +86,7 @@ describe("SamplePaymentService.reopen", () => {
   });
 
   test("mints a new attempt once the last one lapsed", async () => {
-    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (first === null) throw new Error("no attempt");
     await SamplePaymentService.applyNotification(
       db,
@@ -120,7 +120,7 @@ describe("SamplePaymentService.reopen", () => {
 
 describe("SamplePaymentService.applyNotification", () => {
   test("a settlement pays the request once, then reads as an update", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (attempt === null) throw new Error("no attempt");
 
     const first = await SamplePaymentService.applyNotification(
@@ -145,7 +145,7 @@ describe("SamplePaymentService.applyNotification", () => {
   });
 
   test("an expiry ends the attempt and leaves the hold open", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (attempt === null) throw new Error("no attempt");
 
     const result = await SamplePaymentService.applyNotification(
@@ -160,7 +160,7 @@ describe("SamplePaymentService.applyNotification", () => {
   });
 
   test("a late pending never moves a paid request or a settled attempt backwards", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (attempt === null) throw new Error("no attempt");
     await SamplePaymentService.applyNotification(db, notification(attempt.midtransOrderId), minutesAfter(5));
 
@@ -182,7 +182,7 @@ describe("SamplePaymentService.applyNotification", () => {
   });
 
   test("a settlement on a lazily expired request still pays it", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (attempt === null) throw new Error("no attempt");
     await SampleRequestService.markExpiredIfLapsed(db, request, minutesAfter(1441));
 
@@ -199,11 +199,11 @@ describe("SamplePaymentService.applyNotification", () => {
 
 describe("SamplePaymentService.applyNotification when the request should not be paid", () => {
   test("the same email paying a replaced hold and its new one gets one box and a refund note", async () => {
-    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (first === null) throw new Error("no attempt");
     const second = await SampleRequestService.claim(db, "b01", sampleValues(), minutesAfter(1));
     if (second.kind !== "claimed") throw new Error(second.kind);
-    const secondAttempt = await SamplePaymentService.createAttempt(db, second.request, batch, minutesAfter(1), FINISH_URL);
+    const secondAttempt = await SamplePaymentService.createAttempt(db, second.request, batch, minutesAfter(1), FINISH_URL, "midtrans");
     if (secondAttempt === null) throw new Error("no attempt");
 
     const paid = await SamplePaymentService.applyNotification(db, notification(first.midtransOrderId), minutesAfter(2));
@@ -217,7 +217,7 @@ describe("SamplePaymentService.applyNotification when the request should not be 
   });
 
   test("a payment never brings a cancelled request back", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (attempt === null) throw new Error("no attempt");
     await SampleRequestService.setStatus(db, request.id, "cancelled", { adminNote: "Founder note" });
 
@@ -239,7 +239,7 @@ describe("SamplePaymentService.applyNotification when the request should not be 
   });
 
   test("replacing a hold cancels its open Midtrans order", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (attempt === null) throw new Error("no attempt");
     const cancel = vi.spyOn(MidtransService, "cancelTransaction").mockResolvedValue(true);
     await SampleRequestService.claim(db, "b01", sampleValues(), minutesAfter(1));
@@ -257,7 +257,7 @@ describe("SamplePaymentService.applyNotification when the request should not be 
 
 describe("SamplePaymentService.reopen checks Midtrans before reusing a pending attempt", () => {
   test("mints a new attempt when Midtrans says the open one expired but the webhook never came", async () => {
-    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (first === null) throw new Error("no attempt");
     vi.spyOn(MidtransService, "fetchStatus").mockResolvedValue(
       notification(first.midtransOrderId, { transaction_status: "expire", status_code: "407" })
@@ -271,7 +271,7 @@ describe("SamplePaymentService.reopen checks Midtrans before reusing a pending a
   });
 
   test("reuses the open attempt when Midtrans still reports it pending", async () => {
-    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (first === null) throw new Error("no attempt");
     vi.spyOn(MidtransService, "fetchStatus").mockResolvedValue(
       notification(first.midtransOrderId, { transaction_status: "pending", status_code: "201" })
@@ -285,7 +285,7 @@ describe("SamplePaymentService.reopen checks Midtrans before reusing a pending a
 
 describe("SamplePaymentService.reopen when Midtrans already settled", () => {
   test("reports the request as newly paid so the caller sends the paid email", async () => {
-    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL);
+    const first = await SamplePaymentService.createAttempt(db, request, batch, NOW, FINISH_URL, "midtrans");
     if (first === null) throw new Error("no attempt");
     vi.spyOn(MidtransService, "fetchStatus").mockResolvedValue(notification(first.midtransOrderId));
 

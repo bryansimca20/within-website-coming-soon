@@ -254,6 +254,35 @@ describe("SampleBatchService.setPaymentMethod", () => {
     expect(await methodOf("b01")).toBe("bank_transfer");
   });
 
+  test("switches an empty batch to Xendit when the keys are set", async () => {
+    expect(await SampleBatchService.setPaymentMethod(db, "b01", "xendit", NOW, READY, true)).toEqual({ ok: true });
+    expect(await methodOf("b01")).toBe("xendit");
+  });
+
+  test("refuses Xendit while this deployment has no Xendit keys", async () => {
+    expect(await SampleBatchService.setPaymentMethod(db, "b01", "xendit", NOW, READY, false)).toEqual({
+      ok: false,
+      message: "Xendit keys are missing in this deployment.",
+    });
+    expect(await methodOf("b01")).toBe("midtrans");
+  });
+
+  test("refuses Xendit while a hold is live, keys or not", async () => {
+    await claimFor("live@example.com");
+
+    expect(await SampleBatchService.setPaymentMethod(db, "b01", "xendit", NOW, READY, true)).toEqual({
+      ok: false,
+      message: "Batch 01 has unpaid requests. Switch once they are paid, confirmed or lapsed.",
+    });
+  });
+
+  test("switching away from Xendit needs no Xendit keys", async () => {
+    await SampleBatchService.setPaymentMethod(db, "b01", "xendit", NOW, READY, true);
+
+    expect(await SampleBatchService.setPaymentMethod(db, "b01", "midtrans", NOW, READY, false)).toEqual({ ok: true });
+    expect(await methodOf("b01")).toBe("midtrans");
+  });
+
   test("refuses bank transfer while the WhatsApp number is missing", async () => {
     expect(await SampleBatchService.setPaymentMethod(db, "b01", "bank_transfer", NOW, { ...READY, whatsappNumber: "" })).toEqual({
       ok: false,

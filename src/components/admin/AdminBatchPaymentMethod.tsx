@@ -13,6 +13,7 @@ import { PAYMENT_METHOD_LABEL } from "./utils/admin-status";
 const PAYMENT_METHOD_ITEMS: Array<{ value: SamplePaymentMethod; label: string }> = [
   { value: "midtrans", label: PAYMENT_METHOD_LABEL.midtrans },
   { value: "bank_transfer", label: PAYMENT_METHOD_LABEL.bank_transfer },
+  { value: "xendit", label: PAYMENT_METHOD_LABEL.xendit },
 ];
 
 /** What the confirmation popup says for each method, in terms of what new samplers will do. */
@@ -22,6 +23,13 @@ function confirmCopy(method: SamplePaymentMethod, label: string) {
       title: `Take ${label} payments by bank transfer?`,
       body: `New requests in ${label} pay the courier fee by bank transfer and send the proof on WhatsApp. You confirm each payment under Payments to confirm. Requests made before keep the way they started.`,
       confirm: "Use bank transfer",
+    };
+  }
+  if (method === "xendit") {
+    return {
+      title: `Take ${label} payments through Xendit?`,
+      body: `New requests in ${label} pay the courier fee by QRIS through Xendit. Requests made before keep the way they started.`,
+      confirm: "Use Xendit",
     };
   }
   return {

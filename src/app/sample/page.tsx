@@ -19,5 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SampleRoute() {
   const state = await SampleRequestService.pageState(db, new Date());
 
-  return <SamplePage state={state} snapScriptUrl={MidtransService.snapScriptUrl(MidtransService.environment())} />;
+  // snap.js only where Snap can open: a Xendit or bank-transfer batch never loads it.
+  const takesMidtrans = state.kind === "open" && state.batch.paymentMethod === "midtrans";
+
+  return <SamplePage state={state} snapScriptUrl={takesMidtrans ? MidtransService.snapScriptUrl(MidtransService.environment()) : null} />;
 }

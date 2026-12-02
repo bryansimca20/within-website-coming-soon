@@ -13,11 +13,11 @@ import { openSnap } from "./utils/snap";
 interface SamplePayNowProps {
   token: string;
   amount: number;
-  /** The hosted Snap page of the last attempt, for when snap.js is blocked. */
+  /** The hosted payment page of the last attempt (Snap's, for when snap.js is blocked, or Xendit's). */
   redirectUrl: string | null;
 }
 
-/** "Pay now": reuses the open Snap attempt or starts a fresh one, then refreshes the page. */
+/** "Pay now": reuses the open attempt or starts a fresh one, in the Snap sheet or on Xendit's page. */
 export function SamplePayNow({ token, amount, redirectUrl }: SamplePayNowProps) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
@@ -29,8 +29,8 @@ export function SamplePayNow({ token, amount, redirectUrl }: SamplePayNowProps) 
     startTransition(async () => {
       const result = await reopenPaymentAction(token);
       if (result.outcome === ReopenOutcome.Pay) {
-        setFallbackUrl(result.snapRedirectUrl);
-        if (!openSnap(result.snapToken, () => router.refresh())) window.location.assign(result.snapRedirectUrl);
+        setFallbackUrl(result.paymentUrl);
+        if (result.snapToken === null || !openSnap(result.snapToken, () => router.refresh())) window.location.assign(result.paymentUrl);
         return;
       }
       if (result.outcome === ReopenOutcome.Error) {

@@ -31,7 +31,7 @@ export async function reopenPaymentAction(token: string): Promise<ReopenPaymentS
 
     const result = await SamplePaymentService.reopen(db, request, batch, new Date(), `${SITE_URL}/sample/r/${token}`);
     if (result.kind === "token") {
-      return { outcome: ReopenOutcome.Pay, snapToken: result.payment.snapToken, snapRedirectUrl: result.payment.snapRedirectUrl };
+      return { outcome: ReopenOutcome.Pay, snapToken: result.payment.snapToken, paymentUrl: result.payment.snapRedirectUrl };
     }
     if (result.kind === "paid") {
       // Midtrans settled before its webhook reached us.

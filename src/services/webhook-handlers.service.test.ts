@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { SampleDatabase } from "@/db/database";
-import { sampleWebhookEvents, type SampleRequest } from "@/db/schema";
+import { type SamplePayment, sampleWebhookEvents, type SampleRequest } from "@/db/schema";
 
 import { makeTestDb } from "../../test/sample-db";
 import { minutesAfter, NOW, sampleValues } from "../../test/sample-fixtures";
@@ -12,6 +12,7 @@ import { SamplePaymentService } from "./sample-payment.service";
 import { SampleRequestService } from "./sample-request.service";
 import { SampleShipmentService } from "./sample-shipment.service";
 import { WebhookHandlers } from "./webhook-handlers.service";
+import { type IXenditSession, XenditService } from "./xendit.service";
 
 const SERVER_KEY = "SB-Mid-server-TEST";
 
@@ -53,7 +54,7 @@ function signed(orderId: string, status = "settlement") {
 async function openAttempt() {
   const batch = await SampleRequestService.getOpenBatch(db);
   if (batch === null) throw new Error("no batch");
-  const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, "https://f");
+  const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, "https://f", "midtrans");
   if (attempt === null) throw new Error("no attempt");
   return attempt;
 }
@@ -86,7 +87,7 @@ describe("WebhookHandlers.handleMidtrans", () => {
   });
 
   test("a processing failure is answered 500, and the retry pays the request", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, { id: "b01", paymentWindowMinutes: 1440 } as never, NOW, "https://f");
+    const attempt = await SamplePaymentService.createAttempt(db, request, { id: "b01", paymentWindowMinutes: 1440 } as never, NOW, "https://f", "midtrans");
     if (attempt === null) throw new Error("no attempt");
     vi.spyOn(SamplePaymentService, "applyNotification").mockRejectedValueOnce(new Error("database blip"));
 
@@ -98,7 +99,7 @@ describe("WebhookHandlers.handleMidtrans", () => {
   });
 
   test("a failed paid email is left for the cron to retry, once", async () => {
-    const attempt = await SamplePaymentService.createAttempt(db, request, { id: "b01", paymentWindowMinutes: 1440 } as never, NOW, "https://f");
+    const attempt = await SamplePaymentService.createAttempt(db, request, { id: "b01", paymentWindowMinutes: 1440 } as never, NOW, "https://f", "midtrans");
     if (attempt === null) throw new Error("no attempt");
     vi.mocked(SampleNotifier.sendPaid).mockResolvedValueOnce(false);
 
@@ -107,6 +108,122 @@ describe("WebhookHandlers.handleMidtrans", () => {
     expect((await SampleRequestService.duePaidEmails(db)).map((row) => row.id)).toEqual([request.id]);
     expect(await SampleRequestService.claimPaidEmail(db, request.id, minutesAfter(2))).toBe(true);
     expect(await SampleRequestService.duePaidEmails(db)).toHaveLength(0);
+  });
+});
+
+describe("WebhookHandlers.handleXendit", () => {
+  const TOKEN = "xendit-callback-test";
+
+  async function xenditAttempt() {
+    vi.spyOn(XenditService, "createSession").mockResolvedValue({
+      sessionId: "ps-000000000000000000000001",
+      url: "https://checkout-staging.xendit.co/sessions/ps-000000000000000000000001",
+    });
+    const batch = await SampleRequestService.getOpenBatch(db);
+    if (batch === null) throw new Error("no batch");
+    const attempt = await SamplePaymentService.createAttempt(db, request, batch, NOW, "https://f", "xendit");
+    if (attempt === null) throw new Error("no attempt");
+    return attempt;
+  }
+
+  function delivery(attempt: SamplePayment, event = "payment_session.completed") {
+    return {
+      event,
+      business_id: "661f87c614802d6c402cd82d",
+      created: "2026-10-27T03:05:00Z",
+      data: { payment_session_id: attempt.xenditSessionId, reference_id: attempt.midtransOrderId, status: "COMPLETED" },
+    };
+  }
+
+  /** What Xendit would answer when the handler re-fetches the session. */
+  function fetchAs(attempt: SamplePayment, status: string) {
+    return vi.fn(async (): Promise<IXenditSession | null> => ({
+      sessionId: attempt.xenditSessionId ?? "",
+      referenceId: attempt.midtransOrderId,
+      status,
+      url: attempt.snapRedirectUrl,
+      paymentId: status === "COMPLETED" ? "py-1" : null,
+    }));
+  }
+
+  test("a missing, empty or wrong token is answered 401 and nothing is stored", async () => {
+    const attempt = await xenditAttempt();
+    const fetchSession = fetchAs(attempt, "COMPLETED");
+
+    expect((await WebhookHandlers.handleXendit(db, delivery(attempt), null, TOKEN, NOW, fetchSession)).status).toBe(401);
+    expect((await WebhookHandlers.handleXendit(db, delivery(attempt), "", "", NOW, fetchSession)).status).toBe(401);
+    expect((await WebhookHandlers.handleXendit(db, delivery(attempt), "wrong", TOKEN, NOW, fetchSession)).status).toBe(401);
+
+    expect(await db.select().from(sampleWebhookEvents)).toHaveLength(0);
+    expect(fetchSession).not.toHaveBeenCalled();
+    expect((await SampleRequestService.findById(db, request.id))?.status).toBe("pending_payment");
+  });
+
+  test("a completed session pays and sends the paid email once across deliveries", async () => {
+    const attempt = await xenditAttempt();
+    const fetchSession = fetchAs(attempt, "COMPLETED");
+
+    await WebhookHandlers.handleXendit(db, delivery(attempt), TOKEN, TOKEN, minutesAfter(1), fetchSession);
+    const replay = await WebhookHandlers.handleXendit(db, delivery(attempt), TOKEN, TOKEN, minutesAfter(2), fetchSession);
+
+    expect(replay.status).toBe(200);
+    expect((await SampleRequestService.findById(db, request.id))?.status).toBe("paid");
+    expect(SampleNotifier.sendPaid).toHaveBeenCalledTimes(1);
+    const events = await db.select().from(sampleWebhookEvents);
+    expect(events).toHaveLength(2);
+    expect(events[0]).toMatchObject({ provider: "xendit", externalRef: attempt.midtransOrderId, error: null });
+  });
+
+  test("the status Xendit reports wins over the body", async () => {
+    const attempt = await xenditAttempt();
+
+    const result = await WebhookHandlers.handleXendit(db, delivery(attempt), TOKEN, TOKEN, minutesAfter(1), fetchAs(attempt, "ACTIVE"));
+
+    expect(result.status).toBe(200);
+    expect((await SampleRequestService.findById(db, request.id))?.status).toBe("pending_payment");
+  });
+
+  test("an expired session ends the attempt", async () => {
+    const attempt = await xenditAttempt();
+
+    await WebhookHandlers.handleXendit(db, delivery(attempt, "payment_session.expired"), TOKEN, TOKEN, minutesAfter(1), fetchAs(attempt, "EXPIRED"));
+
+    expect((await SamplePaymentService.latestForRequest(db, request.id))?.status).toBe("expire");
+  });
+
+  test("a failed fetch is answered 500, and the retry pays the request", async () => {
+    const attempt = await xenditAttempt();
+
+    const failed = await WebhookHandlers.handleXendit(db, delivery(attempt), TOKEN, TOKEN, minutesAfter(1), vi.fn(async () => null));
+    const retried = await WebhookHandlers.handleXendit(db, delivery(attempt), TOKEN, TOKEN, minutesAfter(2), fetchAs(attempt, "COMPLETED"));
+
+    expect(failed.status).toBe(500);
+    expect(retried.status).toBe(200);
+    expect((await SampleRequestService.findById(db, request.id))?.status).toBe("paid");
+    const errors = (await db.select().from(sampleWebhookEvents)).map((event) => event.error);
+    expect(errors).toContain("session fetch failed");
+  });
+
+  test("an unknown session is stored and answered 200", async () => {
+    const attempt = await xenditAttempt();
+    const stranger = { ...attempt, xenditSessionId: "ps-999999999999999999999999" };
+
+    const result = await WebhookHandlers.handleXendit(db, delivery(stranger), TOKEN, TOKEN, NOW, fetchAs(stranger, "COMPLETED"));
+
+    expect(result.status).toBe(200);
+    expect((await db.select().from(sampleWebhookEvents))[0]?.error).toBe("unknown order id");
+    expect((await SampleRequestService.findById(db, request.id))?.status).toBe("pending_payment");
+  });
+
+  test("other events are stored and ignored", async () => {
+    const attempt = await xenditAttempt();
+    const fetchSession = fetchAs(attempt, "COMPLETED");
+
+    const result = await WebhookHandlers.handleXendit(db, delivery(attempt, "payment.capture"), TOKEN, TOKEN, NOW, fetchSession);
+
+    expect(result.status).toBe(200);
+    expect((await db.select().from(sampleWebhookEvents))[0]?.error).toBe("ignored event");
+    expect(fetchSession).not.toHaveBeenCalled();
   });
 });
 

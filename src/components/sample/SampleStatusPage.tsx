@@ -76,6 +76,7 @@ export function SampleStatusPage(props: SampleStatusPageProps) {
           <p className="m-0 text-[15px] leading-[22px] text-brand-muted">{status.holdLeft(formatMinutes(props.minutesLeft))}</p>
           {props.snapScriptUrl !== null && <SampleSnapScript src={props.snapScriptUrl} />}
           <SamplePayNow token={request.accessToken} amount={request.shippingFee ?? 0} redirectUrl={props.payment?.snapRedirectUrl ?? null} />
+          {props.payment?.provider === "xendit" && <p className="m-0 text-[13px] leading-[18px] text-brand-muted">{SAMPLE_COPY.xenditNote}</p>}
         </section>
       )}
 

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { AdminRowActions } from "./AdminRowActions";
 import { AdminStatusPill } from "./AdminStatusPill";
 import { AdminTransferDecision } from "./AdminTransferDecision";
+import { PAYMENT_METHOD_LABEL } from "./utils/admin-status";
 
 interface AdminSampleDetailProps {
   request: SampleRequest;
@@ -80,7 +81,7 @@ export function AdminSampleDetail({ request, boxLabel, payments, shipments, feed
       {shipForm}
       <Card title="Request"><Fields entries={requestFields} /></Card>
       <Card title={`Payments (${payments.length})`}>
-        {payments.map((payment) => <Fields key={payment.id} entries={[["order", payment.midtransOrderId], ["status", payment.status], ["amount", payment.grossAmount], ["method", payment.paymentType], ["settled", payment.settledAt], ["created", payment.createdAt]]} />)}
+        {payments.map((payment) => <Fields key={payment.id} entries={[["provider", PAYMENT_METHOD_LABEL[payment.provider]], ["order", payment.midtransOrderId], ["status", payment.status], ["amount", payment.grossAmount], ["method", payment.paymentType], ["settled", payment.settledAt], ["created", payment.createdAt]]} />)}
       </Card>
       {isShipped && <Card title={`Shipments (${shipments.length})`}>
         {shipments.map((shipment) => (
@@ -114,7 +115,7 @@ export function AdminSampleDetail({ request, boxLabel, payments, shipments, feed
             <input name="note" placeholder="Reason, refund reference" className="h-9 flex-1 rounded-[var(--wi-radius-control)] border border-wi-line-strong bg-wi-paper px-3 text-sm outline-none focus-visible:border-wi-black" />
             <Button type="submit" size="sm" variant="destructive">Cancel request</Button>
           </form>
-          <p className="m-0 text-xs text-wi-ink-500">Refund the courier fee in the Midtrans dashboard first.</p>
+          <p className="m-0 text-xs text-wi-ink-500">{`Refund the courier fee in the ${PAYMENT_METHOD_LABEL[payments.some((payment) => payment.provider === "xendit") ? "xendit" : "midtrans"]} dashboard first.`}</p>
         </Card>
       )}
     </div>
