@@ -82,13 +82,13 @@ export class SampleTransferService {
       const hasNoRoom =
         request.status === "expired" && !request.isTest && batch !== undefined && !(await SampleTransferService.hasRoomFor(tx, request, batch.capacity));
       if (request.status === "cancelled" || hasNoRoom) {
-        await SampleTransferService.noteRefundOnce(tx, request);
+        await SampleRequestService.noteRefundDue(tx, request, request.paymentCode ?? "");
         return { kind: "refund", request };
       }
 
       const settled = await SampleRequestService.settle(tx, request.id, now);
       if (settled.kind === "refund") {
-        await SampleTransferService.noteRefundOnce(tx, settled.request);
+        await SampleRequestService.noteRefundDue(tx, settled.request, settled.request.paymentCode ?? "");
         // The email already owns a box, so this request stops holding one.
         await tx
           .update(sampleRequests)
@@ -149,12 +149,5 @@ export class SampleTransferService {
       );
 
     return (await SampleRequestService.countClaiming(db, batchId)) - (ownHolds?.count ?? 0) < capacity;
-  }
-
-  /** Leaves the refund note for this request's code once, however often Confirm is pressed. */
-  private static async noteRefundOnce(db: SampleDatabase, request: SampleRequest): Promise<void> {
-    const code = request.paymentCode ?? "";
-    if (request.adminNote?.includes(`REFUND DUE: ${code}`)) return;
-    await SampleRequestService.noteRefundDue(db, request, code);
   }
 }

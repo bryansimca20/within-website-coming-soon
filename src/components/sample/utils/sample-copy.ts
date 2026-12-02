@@ -136,6 +136,8 @@ export const SAMPLE_COPY = {
   back: "Back",
   opening: "Opening payment",
   payShipping: "Pay shipping",
+  /** Under the pay button in a Xendit batch, since the next page is Xendit's, not ours. */
+  xenditNote: "Opens Xendit's payment page with a QRIS code. Scan it with any banking or e-wallet app.",
   /** The line under every chip question, so one-answer and many-answer questions read differently at a glance. */
   choiceHint: { one: "Pick one", all: "Pick all that apply" },
   training: {

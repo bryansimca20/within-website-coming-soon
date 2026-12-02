@@ -27,7 +27,7 @@ export const sampleRequestStatusEnum = pgEnum("sample_request_status", [
   "cancelled",
 ]);
 
-/** Midtrans transaction statuses we keep, plus `failure` for anything unexpected. */
+/** Payment attempt statuses, in Midtrans's words (Xendit sessions map onto them), plus `failure` for anything unexpected. */
 export const samplePaymentStatusEnum = pgEnum("sample_payment_status", [
   "pending",
   "settlement",
@@ -40,8 +40,11 @@ export const samplePaymentStatusEnum = pgEnum("sample_payment_status", [
 /** A batch's public state, set by a founder in admin. */
 export const sampleBatchPhaseEnum = pgEnum("sample_batch_phase", ["upcoming", "open", "closed"]);
 
-/** How a batch's new requests pay the courier fee: Midtrans Snap, or a bank transfer a founder confirms by hand. */
-export const samplePaymentMethodEnum = pgEnum("sample_payment_method", ["midtrans", "bank_transfer"]);
+/** How a batch's new requests pay the courier fee: Midtrans Snap, a Xendit QRIS page, or a bank transfer a founder confirms by hand. */
+export const samplePaymentMethodEnum = pgEnum("sample_payment_method", ["midtrans", "bank_transfer", "xendit"]);
+
+/** Which gateway one payment attempt went through. */
+export const samplePaymentProviderEnum = pgEnum("sample_payment_provider", ["midtrans", "xendit"]);
 
 /** How a request came in: the public form (shipped) or a founder seeding a sample by hand (in_person). */
 export const sampleRequestSourceEnum = pgEnum("sample_request_source", ["shipped", "in_person"]);
@@ -50,7 +53,7 @@ export const sampleRequestSourceEnum = pgEnum("sample_request_source", ["shipped
 export const reviewShareConsentEnum = pgEnum("review_share_consent", ["yes", "no", "notice"]);
 
 /** Who sent a stored webhook body. */
-export const webhookProviderEnum = pgEnum("webhook_provider", ["midtrans", "biteship"]);
+export const webhookProviderEnum = pgEnum("webhook_provider", ["midtrans", "biteship", "xendit"]);
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -162,15 +165,21 @@ export const sampleRequests = pgTable(
   ]
 );
 
-/** One Midtrans Snap transaction for a request. A request can have several attempts. */
+/** One payment attempt for a request, through Midtrans Snap or a Xendit session. A request can have several attempts. */
 export const samplePayments = pgTable("sample_payments", {
   id: uuid("id").primaryKey().defaultRandom(),
   requestId: uuid("request_id")
     .notNull()
     .references(() => sampleRequests.id),
+  provider: samplePaymentProviderEnum("provider").notNull().default("midtrans"),
+  /** Our order id (`WS-B01-042-AB12CD`) for either provider; Xendit gets it as `reference_id`. */
   midtransOrderId: text("midtrans_order_id").notNull().unique(),
+  /** Xendit's `payment_session_id` (`ps-…`). Null for Midtrans attempts. */
+  xenditSessionId: text("xendit_session_id").unique(),
   grossAmount: integer("gross_amount").notNull(),
-  snapToken: text("snap_token").notNull(),
+  /** Null for Xendit attempts, which have no Snap sheet. */
+  snapToken: text("snap_token"),
+  /** The provider's hosted payment page: Snap's redirect URL or Xendit's `payment_link_url`. */
   snapRedirectUrl: text("snap_redirect_url").notNull(),
   status: samplePaymentStatusEnum("status").notNull().default("pending"),
   paymentType: text("payment_type"),
@@ -261,3 +270,4 @@ export type SampleRequestSource = (typeof sampleRequestSourceEnum.enumValues)[nu
 export type ReviewShareConsent = (typeof reviewShareConsentEnum.enumValues)[number];
 export type SampleBatchPhase = (typeof sampleBatchPhaseEnum.enumValues)[number];
 export type SamplePaymentMethod = (typeof samplePaymentMethodEnum.enumValues)[number];
+export type SamplePaymentProvider = (typeof samplePaymentProviderEnum.enumValues)[number];

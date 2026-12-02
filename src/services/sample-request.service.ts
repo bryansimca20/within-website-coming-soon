@@ -378,6 +378,10 @@ export class SampleRequestService {
 
   /** Leaves a founder the order to refund, keeping any note already on the request. */
   static async noteRefundDue(db: SampleDatabase, request: SampleRequest, orderId: string): Promise<void> {
+    // Providers repeat notifications: one note per order id is enough.
+    if (request.adminNote?.includes(`REFUND DUE: ${orderId}`) === true) {
+      return;
+    }
     const note = `REFUND DUE: ${orderId} was paid after this request closed or the email already had a box.`;
     await db
       .update(sampleRequests)

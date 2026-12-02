@@ -10,7 +10,7 @@ export class WebhookEventService {
   /** Stores one body and returns the event id. */
   static async record(
     db: SampleDatabase,
-    provider: "midtrans" | "biteship",
+    provider: "midtrans" | "biteship" | "xendit",
     externalRef: string | null,
     payload: unknown,
     receivedAt: Date

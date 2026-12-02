@@ -190,3 +190,46 @@ describe("in-person source migration", () => {
     await pg.close();
   });
 });
+
+describe("xendit payment migration", () => {
+  const REQUEST_SQL = `
+    INSERT INTO sample_requests (batch_id, box_number, access_token, sessions_per_week, session_length,
+      full_name, first_name, email, whatsapp, instagram_handle, address_line, area_id, area_name, province, city,
+      district, postal_code, courier_company, courier_type, courier_service_name, shipping_fee, shipping_eta, expires_at)
+    VALUES ('b01', 1, 'tok-pay', 'three_to_four', 'over_90', 'Fanny Lie', 'Fanny', 'fanny@example.com',
+      '+6281234567890', 'fanny.runs', 'Jl. Sudirman No. 12', 'area', 'Area', 'DKI Jakarta', 'Jakarta Selatan',
+      'Pesanggrahan', '12250', 'jne', 'reg', 'JNE Regular', 10000, '2 to 3 days', now());
+  `;
+
+  test("a payment row written without a provider reads as midtrans", async () => {
+    const pg = new PGlite();
+    const db = drizzle(pg);
+    await migrate(db, { migrationsFolder: firstMigrations(14) });
+    await pg.exec(
+      REQUEST_SQL +
+        `INSERT INTO sample_payments (request_id, midtrans_order_id, gross_amount, snap_token, snap_redirect_url)
+         SELECT id, 'WS-B01-001-AB12CD', 10000, 'snap', 'https://app.midtrans.com/x' FROM sample_requests;`
+    );
+
+    await migrate(db, { migrationsFolder: "./drizzle" });
+
+    const { rows } = await pg.query<{ provider: string; xendit_session_id: string | null }>("SELECT provider, xendit_session_id FROM sample_payments");
+    expect(rows).toEqual([{ provider: "midtrans", xendit_session_id: null }]);
+    await pg.close();
+  });
+
+  test("a xendit attempt stores no snap token and session ids are unique", async () => {
+    const { pg } = await makeTestDb();
+    await pg.exec(REQUEST_SQL);
+    const insert = (orderId: string) =>
+      pg.exec(`INSERT INTO sample_payments (request_id, provider, xendit_session_id, midtrans_order_id, gross_amount, snap_token, snap_redirect_url)
+        SELECT id, 'xendit', 'ps-661f87c614802d6c402cd82d', '${orderId}', 10000, NULL, 'https://checkout.xendit.co/sessions/ps-1' FROM sample_requests;`);
+
+    await insert("WS-B01-001-AAAAAA");
+    const { rows } = await pg.query<{ provider: string; snap_token: string | null }>("SELECT provider, snap_token FROM sample_payments");
+    expect(rows).toEqual([{ provider: "xendit", snap_token: null }]);
+
+    await expect(insert("WS-B01-001-BBBBBB")).rejects.toThrow(/unique/i);
+    await pg.close();
+  });
+});

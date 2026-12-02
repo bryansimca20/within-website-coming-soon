@@ -41,6 +41,11 @@ describe("formatting", () => {
   test("formats the pay button", () => {
     expect(formatPayButton(10000)).toBe("Pay shipping Rp 10.000");
   });
+
+  test("tells a Xendit sampler what the payment page shows", () => {
+    expect(SAMPLE_COPY.xenditNote).toBe("Opens Xendit's payment page with a QRIS code. Scan it with any banking or e-wallet app.");
+    expect(SAMPLE_COPY.xenditNote).not.toMatch(/[—!]/);
+  });
 });
 
 describe("batchCopy", () => {

@@ -29,4 +29,5 @@ export function adminStatusLook(status: string): IAdminStatusLook {
 export const PAYMENT_METHOD_LABEL: Record<SamplePaymentMethod, string> = {
   midtrans: "Midtrans",
   bank_transfer: "Bank transfer",
+  xendit: "Xendit",
 };

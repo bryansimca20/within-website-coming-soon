@@ -9,6 +9,7 @@ import { SamplePaymentService } from "./sample-payment.service";
 import { SampleRequestService } from "./sample-request.service";
 import { SampleShipmentService } from "./sample-shipment.service";
 import { WebhookEventService } from "./webhook-event.service";
+import { type IXenditSession, XenditService } from "./xendit.service";
 
 /** Handled, or nothing a retry could change: the provider can stop. */
 const OK = { status: 200 } as const;
@@ -16,11 +17,14 @@ const OK = { status: 200 } as const;
 /** Processing failed: the provider retries, which is safe because every write repeats cleanly. */
 const RETRY = { status: 500 } as const;
 
+/** The Payment Session events that can change a payment; anything else is stored and left alone. */
+const XENDIT_SESSION_EVENTS = new Set(["payment_session.completed", "payment_session.expired"]);
+
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Midtrans and Biteship webhook processing, shared by the route handlers and tested without HTTP. */
+/** Midtrans, Xendit and Biteship webhook processing, shared by the route handlers and tested without HTTP. */
 export class WebhookHandlers {
   /**
    * Verify signature, store, apply to the attempt, send the paid email the first time a request is paid.
@@ -54,6 +58,57 @@ export class WebhookHandlers {
       await WebhookEventService.markProcessed(db, eventId, result.kind === "unknown" ? "unknown order id" : null, now);
     } catch (error) {
       console.error("[midtrans] processing failed", error);
+      await WebhookEventService.markProcessed(db, eventId, errorText(error), now);
+      return RETRY;
+    }
+
+    return OK;
+  }
+
+  /**
+   * Check the callback token, store, re-fetch the session from Xendit, apply it, send the paid email once.
+   * A bad token is answered 401 so a misconfigured token shows as failed deliveries in the Xendit dashboard.
+   */
+  static async handleXendit(
+    db: SampleDatabase,
+    body: unknown,
+    callbackToken: string | null,
+    expectedToken: string,
+    now: Date,
+    fetchSession: (sessionId: string) => Promise<IXenditSession | null> = XenditService.fetchSession
+  ): Promise<{ status: number }> {
+    if (!XenditService.verifyCallbackToken(callbackToken, expectedToken)) {
+      console.error("[xendit] webhook with a bad callback token");
+      return { status: 401 };
+    }
+    const record = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+    const data = typeof record.data === "object" && record.data !== null ? (record.data as Record<string, unknown>) : {};
+    const referenceId = typeof data.reference_id === "string" ? data.reference_id : null;
+    const sessionId = typeof data.payment_session_id === "string" ? data.payment_session_id : null;
+    const eventId = await WebhookEventService.record(db, "xendit", referenceId, body, now);
+
+    try {
+      if (sessionId === null || !XENDIT_SESSION_EVENTS.has(String(record.event))) {
+        await WebhookEventService.markProcessed(db, eventId, "ignored event", now);
+        return OK;
+      }
+      // The body only says which session changed; Xendit's own answer decides what happened.
+      const session = await fetchSession(sessionId);
+      if (session === null) {
+        await WebhookEventService.markProcessed(db, eventId, "session fetch failed", now);
+        return RETRY;
+      }
+
+      const result = await SamplePaymentService.applyXenditSession(db, session, now);
+      if (result.kind === "paid") {
+        const batch = await SampleRequestService.findBatch(db, result.request.batchId);
+        if (batch !== null) {
+          await dispatchPaidEmail(db, result.request, batch, now);
+        }
+      }
+      await WebhookEventService.markProcessed(db, eventId, result.kind === "unknown" ? "unknown order id" : null, now);
+    } catch (error) {
+      console.error("[xendit] processing failed", error);
       await WebhookEventService.markProcessed(db, eventId, errorText(error), now);
       return RETRY;
     }

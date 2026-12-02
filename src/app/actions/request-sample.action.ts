@@ -38,7 +38,7 @@ const COURIER_CHANGED: SampleRequestState = {
 const GENERIC_ERROR: SampleRequestState = { outcome: SampleRequestOutcome.Error, message: GENERIC_ERROR_MESSAGE, field: null };
 
 /**
- * Holds a box, joins the waitlist and opens the courier payment: Midtrans Snap, or for a bank-transfer batch the
+ * Holds a box, joins the waitlist and opens the courier payment: Midtrans Snap, a Xendit QRIS page, or for a bank-transfer batch the
  * status page and an instructions email. Reachable by direct POST, so it re-validates everything the form already checked.
  */
 export async function requestSampleAction(formData: FormData): Promise<SampleRequestState> {
@@ -115,10 +115,15 @@ export async function requestSampleAction(formData: FormData): Promise<SampleReq
 
     const request = claim.request;
     const statusUrl = `${SITE_URL}/sample/r/${request.accessToken}`;
-    // A bank-transfer batch gave the request a code: no Midtrans order, the status page takes the payment.
-    const payment = request.paymentCode === null ? await SamplePaymentService.createAttempt(db, request, batch, now, statusUrl) : null;
+    // A bank-transfer batch gave the request a code: no gateway order, the status page takes the payment.
+    // The batch is read again: a founder may have switched its method during the courier quote, and the new
+    // hold now blocks any further switch, so this read matches what the claim saw.
+    const claimedBatch = (await SampleRequestService.findBatch(db, request.batchId)) ?? batch;
+    const provider = SamplePaymentService.providerFor(claimedBatch, null);
+    const payment = request.paymentCode === null ? await SamplePaymentService.createAttempt(db, request, batch, now, statusUrl, provider) : null;
     if (request.paymentCode === null && payment === null) {
-      await SampleRequestService.setStatus(db, request.id, "cancelled", { adminNote: "Midtrans create failed at request time." });
+      const adminNote = provider === "xendit" ? "Xendit create failed at request time." : "Midtrans create failed at request time.";
+      await SampleRequestService.setStatus(db, request.id, "cancelled", { adminNote });
       return GENERIC_ERROR;
     }
     if (request.paymentCode !== null && !(await SampleNotifier.sendPaymentInstructions(request, batch))) {
@@ -150,7 +155,7 @@ export async function requestSampleAction(formData: FormData): Promise<SampleReq
     return {
       outcome: SampleRequestOutcome.Pay,
       snapToken: payment.snapToken,
-      snapRedirectUrl: payment.snapRedirectUrl,
+      paymentUrl: payment.snapRedirectUrl,
       statusUrl: `/sample/r/${request.accessToken}`,
       boxLabel: SampleRequestService.boxWord(request.boxNumber),
     };
