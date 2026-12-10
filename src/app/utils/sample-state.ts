@@ -7,6 +7,13 @@ export { GENERIC_ERROR_MESSAGE };
 /** Working days from payment to the courier pickup, as promised on the shipping step and in the paid email. */
 export const SHIP_WITHIN_WORKING_DAYS = 3;
 
+/** Step 1's early answer: go on, stop because the email already owns a box, or stop because the batch is full. */
+export enum SampleEmailCheck {
+  Ok = "ok",
+  Taken = "taken",
+  Full = "full",
+}
+
 /** Outcome of one request submission, as the form sees it. `Transfer` is a bank-transfer box: pay on the status page. */
 export enum SampleRequestOutcome {
   Pay = "pay",

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { readBankTransferDetails, whatsappUrl } from "@/app/utils/bank-transfer";
 import type { SampleFeedbackRow, SamplePayment, SampleRequest, SampleShipment } from "@/db/schema";
+import { phaseForBiteshipStatus, ShipmentPhase } from "@/services/biteship.service";
 
 import { SampleContactLine } from "./SampleContactLine";
 import { SamplePayNow } from "./SamplePayNow";
@@ -116,6 +117,12 @@ export function SampleStatusPage(props: SampleStatusPageProps) {
             <a href={shipment.trackingLink} target="_blank" rel="noopener" className="mt-4 inline-block text-[13px] font-semibold underline">
               {status.track}
             </a>
+          )}
+          {shipment !== null && phaseForBiteshipStatus(shipment.status) === ShipmentPhase.Attention && (
+            <div className="mt-4 flex flex-col gap-1">
+              <p className="m-0 text-[15px] leading-[22px]">{status.deliveryProblem}</p>
+              <SampleContactLine />
+            </div>
           )}
         </section>
       )}

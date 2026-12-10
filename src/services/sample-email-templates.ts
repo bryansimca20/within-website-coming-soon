@@ -243,7 +243,9 @@ function reminderEmail(context: ISampleEmailContext, name: Record<string, string
 function shippedEmail(context: ISampleEmailContext, name: Record<string, string>): INoteEmail {
   const copy = SAMPLE_EMAIL_COPY.shipped;
   const { courier } = context;
-  const values = { ...name, courier: courier?.name ?? "", eta: courier?.eta ?? "", waybill: courier?.waybillId ?? "" };
+  // The ETA sits mid-sentence, so Biteship's "A few days" fallback must read "a few days".
+  const eta = courier?.eta ?? "";
+  const values = { ...name, courier: courier?.name ?? "", eta: eta.charAt(0).toLowerCase() + eta.slice(1), waybill: courier?.waybillId ?? "" };
   const intro = courier === null ? copy.withoutCourier : courier.eta ? copy.withCourierAndEta : copy.withCourier;
   const preheader =
     courier === null ? copy.preheaderPlain : courier.waybillId ? copy.preheaderWithWaybill : courier.eta ? copy.preheaderWithEta : copy.preheaderPlain;
@@ -256,7 +258,7 @@ function shippedEmail(context: ISampleEmailContext, name: Record<string, string>
     waybill:
       courier === null
         ? undefined
-        : { label: `${courier.name} · ${copy.waybillLabel}`.toUpperCase(), value: courier.waybillId, pending: copy.waybillPending },
+        : { label: copy.waybillLabel, value: courier.waybillId, pending: copy.waybillPending },
     // Without a tracking link yet, the status page is where the waybill and tracking show up.
     button: { label: copy.button, href: courier?.trackingLink ?? context.statusUrl, isPrimary: true },
   };
