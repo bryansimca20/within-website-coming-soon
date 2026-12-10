@@ -18,6 +18,7 @@ import {
 import { GENERIC_ERROR_MESSAGE, SampleRequestOutcome } from "@/app/utils/sample-state";
 import type { ISampleBatchShown } from "@/services/sample-request.service";
 
+import { SampleContactLine } from "./SampleContactLine";
 import { SampleIntro } from "./SampleIntro";
 import { SampleNotice } from "./SampleNotice";
 import { SampleStepContact } from "./SampleStepContact";
@@ -186,7 +187,7 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
       </div>
       <input name={HONEYPOT_TIMESTAMP_FIELD} type="hidden" value={renderedAt} readOnly />
 
-      {serverError !== null && <p role="alert" className="m-0 text-[13px] leading-[18px] font-semibold text-brand-error">{serverError}</p>}
+      {serverError !== null && <div className="flex flex-col gap-1"><p role="alert" className="m-0 text-[13px] leading-[18px] font-semibold text-brand-error">{serverError}</p><SampleContactLine /></div>}
 
       <SampleSubmitButton label={buttonLabel} disabled={isPending || (isLast && !(fee > 0))} isLast={isLast} />
       {isLast && batch.paymentMethod === "xendit" && <p className="-mt-5 mb-0 text-[13px] leading-[18px] text-brand-muted">{SAMPLE_COPY.xenditNote}</p>}

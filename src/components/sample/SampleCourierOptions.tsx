@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EASE } from "@/components/coming-soon/Reveal";
 import type { ICourierOption } from "@/services/biteship.service";
 
+import { SampleContactLine } from "./SampleContactLine";
 import { formatRupiah, SAMPLE_COPY } from "./utils/sample-copy";
 import type { ISampleStepProps } from "./utils/sample-form-types";
 
@@ -102,11 +103,19 @@ export function SampleCourierOptions({ values, errors, onChange }: ISampleStepPr
       <div className="flex flex-col items-start gap-2">
         <p role="alert" className="m-0 text-[15px] font-semibold text-brand-error">{shipping.failed}</p>
         <button type="button" onClick={retry} className="h-11 cursor-pointer text-[13px] font-semibold underline">{shipping.retry}</button>
+        <SampleContactLine />
       </div>
     );
   }
 
-  if (rates.options.length === 0) return <p className="m-0 text-[15px] font-semibold">{shipping.noCourier}</p>;
+  if (rates.options.length === 0) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="m-0 text-[15px] font-semibold">{shipping.noCourier}</p>
+        <SampleContactLine />
+      </div>
+    );
+  }
 
   return (
     <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
@@ -131,6 +140,7 @@ export function SampleCourierOptions({ values, errors, onChange }: ISampleStepPr
         );
       })}
       {errors.courierCompany !== undefined && <p role="alert" className="m-0 text-[13px] font-semibold text-brand-error">{errors.courierCompany}</p>}
+      <p className="m-0 mt-1 text-[13px] leading-[18px] text-brand-muted">{shipping.shipsWithin}</p>
     </fieldset>
   );
 }

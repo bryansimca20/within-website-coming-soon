@@ -43,7 +43,9 @@ describe("formatting", () => {
   });
 
   test("tells a Xendit sampler what the payment page shows", () => {
-    expect(SAMPLE_COPY.xenditNote).toBe("Opens Xendit's payment page with a QRIS code. Scan it with any banking or e-wallet app.");
+    expect(SAMPLE_COPY.xenditNote).toMatch(/^Opens Xendit's payment page with a QRIS code\. Scan it with any banking or e-wallet app\./);
+    // Most samplers pay on the phone that shows the code, so the note must say how.
+    expect(SAMPLE_COPY.xenditNote).toContain("Screenshot the code");
     expect(SAMPLE_COPY.xenditNote).not.toMatch(/[—!]/);
   });
 });

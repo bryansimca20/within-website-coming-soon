@@ -3,6 +3,7 @@ import Link from "next/link";
 import { readBankTransferDetails, whatsappUrl } from "@/app/utils/bank-transfer";
 import type { SampleFeedbackRow, SamplePayment, SampleRequest, SampleShipment } from "@/db/schema";
 
+import { SampleContactLine } from "./SampleContactLine";
 import { SamplePayNow } from "./SamplePayNow";
 import { SampleShell } from "./SampleShell";
 import { SampleSnapScript } from "./SampleSnapScript";
@@ -86,19 +87,25 @@ export function SampleStatusPage(props: SampleStatusPageProps) {
           <Link href="/sample" className="flex h-14 items-center justify-center bg-brand-ink text-base font-semibold text-brand-mist no-underline">
             {status.lapsedCta}
           </Link>
-          {proofUrl !== null && (
+          {proofUrl !== null ? (
             <a href={proofUrl} target="_blank" rel="noopener" className="self-center py-2 text-[15px] font-semibold underline underline-offset-4">
               {transfer.lapsedProof}
             </a>
+          ) : (
+            <SampleContactLine className="self-center" />
           )}
         </section>
       )}
 
-      {request.status === "cancelled" && proofUrl !== null && (
+      {request.status === "cancelled" && (
         <section className="mb-10">
-          <a href={proofUrl} target="_blank" rel="noopener" className="text-[17px] leading-[26px] underline underline-offset-4">
-            {transfer.cancelledProof}
-          </a>
+          {proofUrl !== null ? (
+            <a href={proofUrl} target="_blank" rel="noopener" className="text-[17px] leading-[26px] underline underline-offset-4">
+              {transfer.cancelledProof}
+            </a>
+          ) : (
+            <SampleContactLine />
+          )}
         </section>
       )}
 

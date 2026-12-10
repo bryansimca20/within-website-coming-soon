@@ -1,3 +1,5 @@
+import { SHIP_WITHIN_WORKING_DAYS } from "@/app/utils/sample-state";
+
 /**
  * Every line of the four sampler emails, in the order a sampler receives them. One voice: short,
  * warm, plain, no hype. `{name}` is the sampler's first name, `{batch}` the batch label ("Batch 01").
@@ -40,7 +42,7 @@ export const SAMPLE_EMAIL_COPY = {
     paragraphs: [
       "For a long time, WITHIN was something only we had tried. Today that changes. You're one of the first people outside our team to try it.",
       "Use them in your training, then tell us honestly how it went. It's the only thing we ask.",
-      "We'll let you know when they're on the way.",
+      `We ship within ${SHIP_WITHIN_WORKING_DAYS} working days, and we'll let you know when they're on the way.`,
     ],
     button: "See your samples",
   },

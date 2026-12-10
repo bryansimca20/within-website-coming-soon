@@ -5,10 +5,11 @@ import { useEffect, useId, useState } from "react";
 import { BrandRequiredMark } from "@/components/brand/BrandRequiredMark";
 import type { IBiteshipArea } from "@/services/biteship.service";
 
+import { SampleContactLine } from "./SampleContactLine";
 import { SAMPLE_COPY } from "./utils/sample-copy";
 import type { ISampleStepProps } from "./utils/sample-form-types";
 
-const { delivery } = SAMPLE_COPY;
+const { delivery, shipping } = SAMPLE_COPY;
 
 /** Indonesian postal codes are five digits; searching on the full code returns the right area. */
 const MIN_QUERY = 5;
@@ -19,6 +20,9 @@ export function SampleAreaSearch({ values, errors, onChange }: ISampleStepProps)
   const [query, setQuery] = useState("");
   const [areas, setAreas] = useState<IBiteshipArea[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  /** True when the last search failed on our side, so the list offers a retry instead of "no area". */
+  const [hasFailed, setHasFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const inputId = useId();
   const error = errors.areaId ?? errors.postalCode;
   const trimmed = query.trim();
@@ -32,10 +36,15 @@ export function SampleAreaSearch({ values, errors, onChange }: ISampleStepProps)
       setIsSearching(true);
       try {
         const response = await fetch(`/api/sample/areas?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`areas answered ${response.status}`);
         const payload: { areas?: IBiteshipArea[] } = await response.json();
         setAreas(payload.areas ?? []);
+        setHasFailed(false);
       } catch {
-        if (!controller.signal.aborted) setAreas([]);
+        if (!controller.signal.aborted) {
+          setAreas([]);
+          setHasFailed(true);
+        }
       } finally {
         if (!controller.signal.aborted) setIsSearching(false);
       }
@@ -45,7 +54,7 @@ export function SampleAreaSearch({ values, errors, onChange }: ISampleStepProps)
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [trimmed]);
+  }, [trimmed, attempt]);
 
   function pick(area: IBiteshipArea) {
     onChange({
@@ -123,7 +132,16 @@ export function SampleAreaSearch({ values, errors, onChange }: ISampleStepProps)
       {showList && (
         <ul className="m-0 mt-1 max-h-[264px] list-none overflow-y-auto overscroll-contain border border-brand-ink p-0" aria-live="polite">
           {isSearching && areas.length === 0 && <li className="px-3 py-3 text-sm text-brand-muted">{delivery.areaSearching}</li>}
-          {!isSearching && areas.length === 0 && <li className="px-3 py-3 text-sm text-brand-muted">{delivery.areaEmpty}</li>}
+          {!isSearching && hasFailed && (
+            <li className="flex flex-col items-start gap-1 px-3 py-3">
+              <span className="text-sm font-semibold text-brand-error">{delivery.areaFailed}</span>
+              <button type="button" onClick={() => setAttempt((count) => count + 1)} className="h-11 cursor-pointer text-[13px] font-semibold underline">
+                {shipping.retry}
+              </button>
+              <SampleContactLine />
+            </li>
+          )}
+          {!isSearching && !hasFailed && areas.length === 0 && <li className="px-3 py-3 text-sm text-brand-muted">{delivery.areaEmpty}</li>}
           {areas.map((area) => (
             <li key={area.id} className="border-b border-brand-mist last:border-b-0">
               <button
