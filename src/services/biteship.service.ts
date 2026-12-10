@@ -309,7 +309,7 @@ export class BiteshipService {
     return { authorization: requireEnv("BITESHIP_API_KEY"), "content-type": "application/json" };
   }
 
-  /** Area autocomplete. Empty below three characters; empty, with a log line, on any failure. */
+  /** Area autocomplete. Empty below three characters; throws on a refusal, so the form says "try again", not "no area". */
   static async searchAreas(query: string): Promise<IBiteshipArea[]> {
     const input = query.trim();
     if (input.length < 3) {
@@ -323,7 +323,7 @@ export class BiteshipService {
     });
     if (!response.ok) {
       console.error("[biteship] area search failed", response.status, await response.text());
-      return [];
+      throw new Error(`Biteship area search answered ${response.status}`);
     }
 
     return BiteshipService.mapAreas(await response.json());
@@ -375,7 +375,8 @@ export class BiteshipService {
     });
     if (!response.ok) {
       console.error("[biteship] rates failed", response.status, await response.text());
-      return [];
+      // Thrown, not empty: an empty list reads to the sampler as "no courier serves your area".
+      throw new Error(`Biteship rates answered ${response.status}`);
     }
     const payload = asRecord(await response.json());
     const pricing = Array.isArray(payload?.pricing) ? (payload.pricing as IBiteshipPricing[]) : [];

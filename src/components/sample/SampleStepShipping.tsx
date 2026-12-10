@@ -34,6 +34,7 @@ export function SampleStepShipping({ values, errors, onChange, phoneHint }: ISam
       <div className="mt-4">
         <SampleCourierOptions values={values} errors={errors} onChange={onChange} />
       </div>
+      <p className="m-0 text-[13px] leading-[18px] text-brand-muted">{delivery.privacy}</p>
     </div>
   );
 }

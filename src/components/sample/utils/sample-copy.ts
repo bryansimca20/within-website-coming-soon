@@ -1,4 +1,6 @@
 import { CONFIRM_WITHIN_HOURS } from "@/app/utils/bank-transfer";
+import { SHIP_WITHIN_WORKING_DAYS } from "@/app/utils/sample-state";
+import { INSTAGRAM_HANDLE } from "@/lib/site";
 import type {
   FeedbackFelt,
   HeardFrom,
@@ -137,7 +139,10 @@ export const SAMPLE_COPY = {
   opening: "Opening payment",
   payShipping: "Pay shipping",
   /** Under the pay button in a Xendit batch, since the next page is Xendit's, not ours. */
-  xenditNote: "Opens Xendit's payment page with a QRIS code. Scan it with any banking or e-wallet app.",
+  xenditNote:
+    "Opens Xendit's payment page with a QRIS code. Scan it with any banking or e-wallet app. On this phone? Screenshot the code, then upload it from your gallery in your app's QRIS scanner.",
+  /** The way out of every dead end: a person to message. The handle is linked by SampleContactLine. */
+  contact: { before: "Need help? Message us on Instagram at ", after: "." },
   /** The line under every chip question, so one-answer and many-answer questions read differently at a glance. */
   choiceHint: { one: "Pick one", all: "Pick all that apply" },
   training: {
@@ -156,8 +161,8 @@ export const SAMPLE_COPY = {
     fullNamePlaceholder: "Your full name",
     email: "Email",
     emailPlaceholder: "you@email.com",
-    emailHint: "We'll send your payment receipt and tracking link here.",
-    emailTaken: "This email already has WITHIN samples. Your status link is in your inbox.",
+    emailHint: "We'll send your confirmation and tracking link here.",
+    emailTaken: `This email already has WITHIN samples. Your status link is in your inbox. Can't find it? Message us on Instagram at ${INSTAGRAM_HANDLE}.`,
     whatsapp: "Phone",
     whatsappPlaceholder: "0812 3456 7890",
     whatsappHint: "For the courier only.",
@@ -170,14 +175,18 @@ export const SAMPLE_COPY = {
     areaPlaceholder: "e.g. 12110",
     areaSearching: "Searching",
     areaEmpty: "No area found for this postal code. Check the five digits.",
+    areaFailed: "Could not search areas right now.",
     areaChange: "Change",
     addressLine: "Street address",
     addressPlaceholder: "Street, number, building, floor",
     deliveryNote: "Note for the courier (optional)",
     deliveryNotePlaceholder: "Gate code, landmark",
     willShare: "I promise to share my feedback after trying it.",
-    willShareNote: "Your samples come with a QR code that opens a short feedback form. It takes less than 30 seconds.",
+    willShareNote: "Your samples come with a QR code that opens a short feedback form. It takes under a minute.",
     consent: "Email me when WITHIN launches.",
+    /** Above the pay button: who gets the sampler's details, and how to have them deleted (wording approved 2026-12-10). */
+    privacy:
+      "Your name, phone and address go to the courier through Biteship. The payment provider gets only what it needs to take the payment. Your name, email and Instagram go to our customer list on Shopify, and our emails reach you through Resend. Your answers stay with WITHIN. To have your data deleted, message us on Instagram.",
   },
   shipping: {
     pickArea: "Pick your area to see courier prices.",
@@ -186,6 +195,7 @@ export const SAMPLE_COPY = {
     failed: "Could not load courier prices.",
     changed: "Courier prices have changed. Pick a courier again.",
     retry: "Try again",
+    shipsWithin: `We ship within ${SHIP_WITHIN_WORKING_DAYS} working days of payment. The courier time counts from then.`,
   },
   upcoming: {
     headline: "Samples are coming soon.",
@@ -216,11 +226,13 @@ export const SAMPLE_COPY = {
     lapsedBody: "The payment window closed and your samples went back to the batch.",
     lapsedCta: "Request again",
     feedbackLabel: "ONE THING WE ASK",
-    feedbackBody: "After a few sessions, tell us how it went. It takes less than 30 seconds.",
+    feedbackBody: "After a few sessions, tell us how it went. It takes under a minute.",
     feedbackCta: "Tell us how it went",
     feedbackDone: "Thanks, we have your feedback.",
     deliveryHeading: "DELIVERY",
     track: "Track the parcel",
+    /** A failed, returned or refused delivery: the courier's words stay in the timeline, this says what happens next. */
+    deliveryProblem: "There is a problem with your delivery. We are checking it with the courier and will contact you.",
     waybill: (id: string) => `Waybill ${id}`,
   },
   // The status page of a bank-transfer request: pay, then send the proof on WhatsApp.

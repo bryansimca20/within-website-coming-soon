@@ -68,9 +68,16 @@ describe("renderSampleEmail", () => {
       courier: { name: "JNE Reguler", eta: "1 to 2 days", waybillId: null, trackingLink: null },
     });
 
-    expect(email.text).toContain("Your waybill number will follow as soon as the courier scans the parcel.");
+    expect(email.text).toContain("Your waybill number shows on your status page once the courier scans the parcel.");
     expect(email.html).toContain(CONTEXT.statusUrl);
     expect(email.html).not.toContain("null");
+  });
+
+  test("the shipped email keeps Biteship's fallback estimate lowercase mid-sentence, and labels the waybill plainly", () => {
+    const email = renderSampleEmail(SampleEmailKind.Shipped, { ...CONTEXT, courier: { ...CONTEXT.courier, name: "JNE Reguler", eta: "A few days", waybillId: "JNE1", trackingLink: null } });
+
+    expect(email.text).toContain("should reach you in a few days.");
+    expect(email.text).not.toContain("·");
   });
 
   test("the shipped email still reads well with no courier or estimate", () => {

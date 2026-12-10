@@ -9,15 +9,15 @@ import { checkSampleEmailAction } from "@/app/actions/check-sample-email.action"
 import { requestSampleAction } from "@/app/actions/request-sample.action";
 import { HONEYPOT_TIMESTAMP_FIELD, HONEYPOT_TRAP_FIELD } from "@/app/utils/honeypot";
 import {
-  EMPTY_SAMPLE_REQUEST_INPUT,
   type ISampleRequestInput,
   SAMPLE_STEP_FIELDS,
   type SampleStep,
   validateSampleStep,
 } from "@/app/utils/sample-request-input";
-import { GENERIC_ERROR_MESSAGE, SampleRequestOutcome } from "@/app/utils/sample-state";
+import { GENERIC_ERROR_MESSAGE, SampleEmailCheck, SampleRequestOutcome } from "@/app/utils/sample-state";
 import type { ISampleBatchShown } from "@/services/sample-request.service";
 
+import { SampleContactLine } from "./SampleContactLine";
 import { SampleIntro } from "./SampleIntro";
 import { SampleNotice } from "./SampleNotice";
 import { SampleStepContact } from "./SampleStepContact";
@@ -30,6 +30,7 @@ import { SampleSubmitButton } from "./SampleSubmitButton";
 import { readStoredAttribution, storeAttribution } from "./utils/attribution-storage";
 import { SampleEvent, trackSampleEvent } from "./utils/sample-analytics";
 import { formatPayButton, SAMPLE_COPY } from "./utils/sample-copy";
+import { clearSampleDraft, readSampleDraft, storeSampleDraft } from "./utils/sample-draft-storage";
 import type { ISampleStepProps, SampleFieldErrors } from "./utils/sample-form-types";
 import { openSnap } from "./utils/snap";
 import { SAMPLE_ALERT_FADE, SAMPLE_STEP_SLIDE } from "./utils/sample-motion";
@@ -61,7 +62,8 @@ interface SampleRequestFormProps {
 export function SampleRequestForm({ batch }: SampleRequestFormProps) {
   const router = useRouter();
   const { screen, direction, goForward, goBack, returnTo } = useSampleStepHistory();
-  const [values, setValues] = useState<ISampleRequestInput>(EMPTY_SAMPLE_REQUEST_INPUT);
+  // Restored from this tab after a reload. Safe to read on the first render: the intro (screen 0) shows no values.
+  const [values, setValues] = useState<ISampleRequestInput>(readSampleDraft);
   const [errors, setErrors] = useState<SampleFieldErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [ending, setEnding] = useState<Ending>(null);
@@ -75,7 +77,7 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
   }, []);
 
   const change = useCallback((patch: Partial<ISampleRequestInput>) => {
-    setValues((previous) => ({ ...previous, ...patch }));
+    setValues((previous) => storeSampleDraft({ ...previous, ...patch }));
     setServerError(null);
     setErrors((previous) => {
       const next = { ...previous };
@@ -104,6 +106,7 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
       try {
         const result = await requestSampleAction(formData);
         const isHeld = result.outcome === SampleRequestOutcome.Pay || result.outcome === SampleRequestOutcome.Transfer;
+        if (isHeld) clearSampleDraft();
         if (isHeld) trackSampleEvent(SampleEvent.SubmitSucceeded, { ref: attribution.ref ?? "", courier: values.courierCompany });
         // A bank-transfer box is paid on the status page, which shows the account and the code.
         if (result.outcome === SampleRequestOutcome.Transfer) return router.push(result.statusUrl);
@@ -131,7 +134,9 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
   /** Stops an email that already owns a box here, not at payment. Fails open: the claim refuses it anyway. */
   function continuePastContact() {
     startTransition(async () => {
-      if (!(await checkSampleEmailAction(values.email).catch(() => false))) {
+      const check = await checkSampleEmailAction(values.email).catch(() => SampleEmailCheck.Ok);
+      if (check === SampleEmailCheck.Full) return setEnding({ kind: "full" });
+      if (check === SampleEmailCheck.Ok) {
         trackSampleEvent(SampleEvent.StepCompleted, { step: "1" });
         return goForward(2);
       }
@@ -186,7 +191,7 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
       </div>
       <input name={HONEYPOT_TIMESTAMP_FIELD} type="hidden" value={renderedAt} readOnly />
 
-      {serverError !== null && <p role="alert" className="m-0 text-[13px] leading-[18px] font-semibold text-brand-error">{serverError}</p>}
+      {serverError !== null && <div className="flex flex-col gap-1"><p role="alert" className="m-0 text-[13px] leading-[18px] font-semibold text-brand-error">{serverError}</p><SampleContactLine /></div>}
 
       <SampleSubmitButton label={buttonLabel} disabled={isPending || (isLast && !(fee > 0))} isLast={isLast} />
       {isLast && batch.paymentMethod === "xendit" && <p className="-mt-5 mb-0 text-[13px] leading-[18px] text-brand-muted">{SAMPLE_COPY.xenditNote}</p>}

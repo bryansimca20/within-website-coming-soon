@@ -293,6 +293,26 @@ describe("BiteshipService.fetchRates caching", () => {
   });
 });
 
+describe("BiteshipService refusals", () => {
+  test("throw for areas and rates, so the form offers a retry instead of saying the area has no courier", async () => {
+    process.env.BITESHIP_API_KEY = "biteship_test.x";
+    process.env.SAMPLE_ORIGIN_CONTACT_NAME = "W";
+    process.env.SAMPLE_ORIGIN_CONTACT_PHONE = "+62811";
+    process.env.SAMPLE_ORIGIN_ADDRESS = "BSD";
+    process.env.SAMPLE_ORIGIN_AREA_ID = "origin";
+    process.env.SAMPLE_ORIGIN_POSTAL_CODE = "15345";
+    BiteshipService.clearRatesCache();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("down", { status: 503 }));
+
+    await expect(BiteshipService.searchAreas("12110")).rejects.toThrow("503");
+    await expect(BiteshipService.fetchRates("area-down")).rejects.toThrow("503");
+
+    fetchSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+});
+
 describe("BiteshipService.quoteFor", () => {
   test("returns the server's price for a courier on offer, and null for one that is not", async () => {
     process.env.SAMPLE_ORIGIN_CONTACT_NAME = "WITHIN";
