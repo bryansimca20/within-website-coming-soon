@@ -184,9 +184,9 @@ export const SAMPLE_COPY = {
     willShare: "I promise to share my feedback after trying it.",
     willShareNote: "Your samples come with a QR code that opens a short feedback form. It takes under a minute.",
     consent: "Email me when WITHIN launches.",
-    /** Above the pay button: who gets the sampler's details, and how to have them deleted. Founder to approve the wording. */
+    /** Above the pay button: who gets the sampler's details, and how to have them deleted (wording approved 2026-12-10). */
     privacy:
-      "Your name, phone and address go to the courier through Biteship. The payment provider gets only what it needs to take the payment. Everything else stays with WITHIN. To have your data deleted, message us on Instagram.",
+      "Your name, phone and address go to the courier through Biteship. The payment provider gets only what it needs to take the payment. Your name, email and Instagram go to our customer list on Shopify, and our emails reach you through Resend. Your answers stay with WITHIN. To have your data deleted, message us on Instagram.",
   },
   shipping: {
     pickArea: "Pick your area to see courier prices.",
