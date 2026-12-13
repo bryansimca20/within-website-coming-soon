@@ -102,6 +102,12 @@ export const SAMPLE_PARCEL = {
 
 export const MAX_COURIER_OPTIONS = 4;
 
+/**
+ * Added to every courier price so the sampler's payment also covers Xendit's flat Rp 4,000 processing fee.
+ * shortcut: added for every payment method, so a Midtrans or bank-transfer batch overcharges by Rp 4,000; make it per provider if one opens.
+ */
+export const PAYMENT_FEE_COVER = 4_000;
+
 /** A hung provider must not hang a visitor or a webhook. */
 const REQUEST_TIMEOUT_MS = 8_000;
 
@@ -186,7 +192,7 @@ function stringOrNull(value: unknown): string | null {
 
 /** Biteship: area search, rate quotes, order booking and order reads. */
 export class BiteshipService {
-  /** Keeps priced options, cheapest first, at most four. */
+  /** Keeps priced options, cheapest first, at most four, each with the payment fee cover added. */
   static pickCourierOptions(pricing: IBiteshipPricing[]): ICourierOption[] {
     return pricing
       .filter((entry): entry is IBiteshipPricing & { price: number } => typeof entry.price === "number" && entry.price > 0)
@@ -197,7 +203,7 @@ export class BiteshipService {
         courierType: entry.courier_service_code ?? "",
         courierName: entry.courier_name ?? "",
         serviceName: entry.courier_service_name ?? "",
-        price: entry.price,
+        price: entry.price + PAYMENT_FEE_COVER,
         etaLabel: BiteshipService.formatEta(entry.shipment_duration_range, entry.shipment_duration_unit),
       }));
   }
