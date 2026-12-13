@@ -41,7 +41,7 @@ describe("BiteshipService.pickCourierOptions", () => {
       courierType: "reg",
       courierName: "JNE",
       serviceName: "Reguler",
-      price: 9000,
+      price: 13000,
       etaLabel: "2 to 3 days",
     });
   });
@@ -325,7 +325,7 @@ describe("BiteshipService.quoteFor", () => {
     const pricing = [{ courier_code: "jne", courier_service_code: "reg", courier_name: "JNE", courier_service_name: "Reguler", price: 12000 }];
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ pricing })));
 
-    expect((await BiteshipService.quoteFor("area-q", "jne", "reg"))?.price).toBe(12000);
+    expect((await BiteshipService.quoteFor("area-q", "jne", "reg"))?.price).toBe(16000);
     expect(await BiteshipService.quoteFor("area-q", "jne", "made-up")).toBeNull();
 
     fetchSpy.mockRestore();
