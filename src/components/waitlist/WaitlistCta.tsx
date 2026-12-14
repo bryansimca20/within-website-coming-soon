@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { MouseEvent } from "react";
 
 import { cn } from "@/lib/utils";
@@ -84,6 +85,14 @@ export function WaitlistCta({ id, isJoined, onOpen, className }: WaitlistCtaProp
           <WaitlistCheckGlyph pathClassName="transition-[stroke-dashoffset] duration-[260ms] delay-[260ms] ease-brand [stroke-dasharray:1] [stroke-dashoffset:1] group-data-joined:[stroke-dashoffset:0] motion-reduce:transition-none" />
         </span>
       </button>
+      {/* Second way in, in ink so the orange stays the waitlist's alone. */}
+      <Link
+        href="/sample"
+        className="group mt-2 flex h-14 w-full items-center justify-center gap-3 bg-brand-ink px-5 text-base font-semibold text-brand-mist no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink transition-transform duration-150 ease-brand active:scale-[0.97] motion-reduce:transition-none desk:mt-3 desk:h-16 desk:px-6 desk:text-lg"
+      >
+        {WAITLIST_COPY.claimSamples}
+        <WaitlistArrowGlyph className="transition-transform duration-[160ms] ease-brand group-hover:translate-x-1 motion-reduce:transition-none" />
+      </Link>
     </div>
   );
 }
