@@ -55,7 +55,6 @@ describe("batchCopy", () => {
     expect(batchCopy({ label: "Batch 02", capacity: 150 })).toEqual({
       label: "SAMPLE BATCH 02",
       introHeadline: "Be one of the first 150 to train with it.",
-      upcomingWhy: "Before WITHIN goes on sale, 150 people who train in the heat get to try it first.",
       closedHeadline: "Batch 02 is claimed.",
       pageTitle: "Sample Batch 02",
     });

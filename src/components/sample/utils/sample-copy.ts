@@ -33,7 +33,6 @@ export function batchCopy(batch: { label: string; capacity: number }) {
   return {
     label: `SAMPLE ${batch.label.toUpperCase()}`,
     introHeadline: `Be one of the first ${batch.capacity} to train with it.`,
-    upcomingWhy: `Before WITHIN goes on sale, ${batch.capacity} people who train in the heat get to try it first.`,
     closedHeadline: `${batch.label} is claimed.`,
     pageTitle: `Sample ${batch.label}`,
   };
@@ -199,6 +198,7 @@ export const SAMPLE_COPY = {
   },
   upcoming: {
     headline: "Samples are coming soon.",
+    why: "Before WITHIN goes on sale, people who train in the heat get to try it first.",
     when: "Requests aren't open yet. Join the waitlist and you'll hear as soon as they are.",
     cta: "Join the waitlist",
     notePrefix: "Or follow ",
