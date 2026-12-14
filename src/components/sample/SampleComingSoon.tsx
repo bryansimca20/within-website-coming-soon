@@ -20,7 +20,7 @@ const rise: Variants = {
 };
 
 interface SampleComingSoonProps {
-  /** The coming-soon batch: its label and size appear on the page. */
+  /** The coming-soon batch: its label appears on the page. */
   batch: ISampleBatchShown;
 }
 
@@ -55,7 +55,7 @@ export function SampleComingSoon({ batch }: SampleComingSoonProps) {
         variants={rise}
         className="flex flex-col gap-3 text-[17px] leading-[26px] text-pretty desk:col-start-2 desk:row-start-4 desk:mt-6 desk:max-w-[440px]"
       >
-        <p className="m-0">{named.upcomingWhy}</p>
+        <p className="m-0">{upcoming.why}</p>
         <p className="m-0">{upcoming.when}</p>
       </motion.div>
       <motion.div
