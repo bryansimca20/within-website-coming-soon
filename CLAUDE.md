@@ -66,7 +66,7 @@ drizzle/               Committed migrations
 Rules:
 - Path alias `@/*` → `./src/*`. Always use it.
 - Server Components by default. Add `"use client"` only when needed, as deep in the tree as possible.
-- `/` and `/cohort` are statically prerendered. Anything reading Postgres is `force-dynamic`.
+- `/cohort` is statically prerendered. `/` is static with a 60-second revalidate, because it reads whether a sample batch is open ([waitlist.md](docs/waitlist.md)). Anything else reading Postgres is `force-dynamic`.
 - A `"use server"` file exports only async functions. Types, enums and constants its callers need go in `src/app/utils/`.
 - A component belongs in its domain folder even with one consumer. `components/` folders hold `.tsx` that returns JSX; `.ts` helpers go in sibling `utils/`, SVGs in sibling `svg/`. Three.js scenes beside their 3D component are the existing exception.
 - `src/lib/` never holds domain helpers.

@@ -14,8 +14,13 @@ import { WAITLIST_COPY, WAITLIST_FEATURES, type WaitlistFeatureId } from "./util
 /** The orange button's id, so the skip link can land on it. */
 const WAITLIST_CTA_ID = "join";
 
+interface WaitlistPageProps {
+  /** True while a sample batch takes requests; shows the "Claim your samples" button. */
+  isSampleBatchOpen: boolean;
+}
+
 /** The whole coming-soon page: one viewport, no scrolling, whose only job is the waitlist. */
-export function WaitlistPage() {
+export function WaitlistPage({ isSampleBatchOpen }: WaitlistPageProps) {
   const [feature, setFeature] = useState(WAITLIST_FEATURES[0]);
   const [isFeatureOpen, setIsFeatureOpen] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -92,6 +97,7 @@ export function WaitlistPage() {
         <WaitlistCta
           id={WAITLIST_CTA_ID}
           isJoined={isJoined}
+          isSampleBatchOpen={isSampleBatchOpen}
           onOpen={openFromCta}
           className="animate-in pt-6 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:100ms] motion-reduce:animate-none desk:col-start-1 desk:row-start-3 desk:max-w-[460px] desk:pt-12"
         />

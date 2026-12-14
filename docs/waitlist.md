@@ -1,6 +1,8 @@
 # Waitlist (`/`)
 
-One-screen page, statically prerendered, from the waitlist design handoff (comp 2c, "feature orbit", on both phone and desktop). Tokens and type are in [DESIGN.md](../DESIGN.md). It reads no server-side data, has no database, and writes in one place: Shopify customers.
+One-screen page, statically prerendered, from the waitlist design handoff (comp 2c, "feature orbit", on both phone and desktop). Tokens and type are in [DESIGN.md](../DESIGN.md). It reads one thing from the database, whether a sample batch is open, and writes in one place: Shopify customers.
+
+The page revalidates at most every 60 seconds (`revalidate = 60` in `app/page.tsx`), so a batch that fills up or reopens shows within a minute. The admin actions that change a batch's status, capacity or existence call `revalidatePath("/")`, so the founder's changes show at once. If the database check fails, the samples button is hidden and the rest of the page renders.
 
 ## Page
 
@@ -8,7 +10,7 @@ One-screen page, statically prerendered, from the waitlist design handoff (comp 
 - The floating sachet is a CSS keyframe (`animate-sachet-float`), off under reduced motion. It is the design's one sanctioned loop.
 - The opening plays once, in CSS only so it starts at first paint rather than after hydration: the dotted ring fills clockwise from the bottom-right tile (an SVG mask whose `stroke-dashoffset` transitions from `@starting-style`), each tile lands as the fill passes it, and the headline, subline and button rise 8px over 300ms in a 50ms stagger (`tw-animate-css` `animate-in`). The sachet only rises, never fades: it is the phone's LCP element, and an opacity fade delays LCP. All of it is off under reduced motion.
 - Hover speaks one language, the ink stamp the joined button uses: a tile floods ink from the left, and the orange button draws an ink rule along its bottom edge. The ink "Claim your samples" link under it nudges its arrow right. The button's hidden layers carry `visibility` timed to their fades, so its accessible name always matches the words on screen.
-- Under the orange button, an ink "Claim your samples" link goes to `/sample`. It is ink so the orange stays the waitlist's alone (DESIGN.md: one accent per view).
+- Under the orange button, an ink "Claim your samples" link goes to `/sample`, shown only while a batch takes requests (`pageState` is `open`). It is ink so the orange stays the waitlist's alone (DESIGN.md: one accent per view).
 - A skip link ("Skip to the waitlist button") is the first tab stop and lands on the button (`#join`). The header sits outside `<main>`.
 - Icons are the hand-drawn SVGs in `components/waitlist/svg/`.
 - Every string, layout and feature lives in `components/waitlist/utils/waitlist-copy.ts`.

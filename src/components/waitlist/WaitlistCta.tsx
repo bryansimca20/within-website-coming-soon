@@ -12,6 +12,8 @@ interface WaitlistCtaProps {
   id: string;
   /** True once the visitor has signed up; ink stamps over the orange and the arrow becomes a check. */
   isJoined: boolean;
+  /** True while a sample batch takes requests; shows the ink link to `/sample` under the button. */
+  isSampleBatchOpen: boolean;
   /** Opens the waitlist sheet, or the confirmation once joined; receives the button so focus can return to it. */
   onOpen: (trigger: HTMLButtonElement) => void;
   className?: string;
@@ -22,7 +24,7 @@ interface WaitlistCtaProps {
  * layer wipes in from the left carrying the new label, and a check draws itself as the wipe lands.
  * Leaving the joined state (editing details) reverses in a plain 150ms.
  */
-export function WaitlistCta({ id, isJoined, onOpen, className }: WaitlistCtaProps) {
+export function WaitlistCta({ id, isJoined, isSampleBatchOpen, onOpen, className }: WaitlistCtaProps) {
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     onOpen(event.currentTarget);
   }
@@ -86,13 +88,15 @@ export function WaitlistCta({ id, isJoined, onOpen, className }: WaitlistCtaProp
         </span>
       </button>
       {/* Second way in, in ink so the orange stays the waitlist's alone. */}
-      <Link
-        href="/sample"
-        className="group mt-2 flex h-14 w-full items-center justify-center gap-3 bg-brand-ink px-5 text-base font-semibold text-brand-mist no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink transition-transform duration-150 ease-brand active:scale-[0.97] motion-reduce:transition-none desk:mt-3 desk:h-16 desk:px-6 desk:text-lg"
-      >
-        {WAITLIST_COPY.claimSamples}
-        <WaitlistArrowGlyph className="transition-transform duration-[160ms] ease-brand group-hover:translate-x-1 motion-reduce:transition-none" />
-      </Link>
+      {isSampleBatchOpen && (
+        <Link
+          href="/sample"
+          className="group mt-2 flex h-14 w-full items-center justify-center gap-3 bg-brand-ink px-5 text-base font-semibold text-brand-mist no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink transition-transform duration-150 ease-brand active:scale-[0.97] motion-reduce:transition-none desk:mt-3 desk:h-16 desk:px-6 desk:text-lg"
+        >
+          {WAITLIST_COPY.claimSamples}
+          <WaitlistArrowGlyph className="transition-transform duration-[160ms] ease-brand group-hover:translate-x-1 motion-reduce:transition-none" />
+        </Link>
+      )}
     </div>
   );
 }
