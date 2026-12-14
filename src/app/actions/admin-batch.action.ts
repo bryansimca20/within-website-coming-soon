@@ -30,6 +30,7 @@ export async function saveBatchCapacityAction(_previous: BatchSettingsState, for
     return { error: result.message };
   }
   revalidatePath("/admin", "layout");
+  revalidatePath("/");
 
   return { saved: true };
 }
@@ -43,6 +44,7 @@ export async function setBatchPhaseAction(batchId: string, phaseValue: string): 
   }
   const result = await SampleBatchService.setPhase(db, batchId, phase);
   revalidatePath("/admin", "layout");
+  revalidatePath("/");
 
   return result;
 }
@@ -65,6 +67,7 @@ export async function removeBatchAction(batchId: string): Promise<BatchPhaseResu
   await requireAdmin();
   const result = await SampleBatchService.remove(db, batchId);
   revalidatePath("/admin", "layout");
+  revalidatePath("/");
 
   return result;
 }

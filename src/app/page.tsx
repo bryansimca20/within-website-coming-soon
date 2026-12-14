@@ -1,5 +1,10 @@
 import { WaitlistPage } from "@/components/waitlist/WaitlistPage";
+import { db } from "@/db/client";
 import { INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SampleRequestService } from "@/services/sample-request.service";
+
+/** Re-checks the sample batch at most once a minute. Admin batch changes refresh `/` at once. */
+export const revalidate = 60;
 
 /** Organization + WebSite structured data for search engines. */
 const jsonLd = {
@@ -27,15 +32,27 @@ const jsonLd = {
   ],
 };
 
+/** True while a sample batch takes requests. A database failure hides the samples button rather than breaking `/`. */
+async function isSampleBatchOpen(): Promise<boolean> {
+  try {
+    return (await SampleRequestService.pageState(db, new Date())).kind === "open";
+  } catch (error) {
+    console.error("Homepage sample batch check failed", error);
+    return false;
+  }
+}
+
 /** WITHIN coming-soon page: the one-screen waitlist. */
-export default function Home() {
+export default async function Home() {
+  const isBatchOpen = await isSampleBatchOpen();
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <WaitlistPage />
+      <WaitlistPage isSampleBatchOpen={isBatchOpen} />
     </>
   );
 }

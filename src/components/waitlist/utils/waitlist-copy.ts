@@ -42,6 +42,7 @@ export const WAITLIST_COPY = {
   cta: "Join the waitlist",
   ctaOffer: "FREE BOTTLE · FIRST 50 ORDERS",
   ctaJoined: "You are on the list",
+  claimSamples: "Claim your samples",
   close: "Close",
   facts: {
     title: "Product facts",
