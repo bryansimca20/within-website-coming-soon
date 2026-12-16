@@ -46,7 +46,8 @@ export function AdminStatsLedger({ batchId, boxes }: AdminStatsLedgerProps) {
           const look = cn(SQUARE, STATE_LOOK[box.state]);
           const mark = box.state === "checked_in" ? <span aria-hidden className="size-1.5 rounded-full bg-wi-paper" /> : null;
           if (box.requestId === null || box.boxNumber === null) {
-            return <li key={`open-${index}`} className={look} aria-label={STATE_LABEL.open} />;
+            // The legend says how many are open; announcing each empty square adds nothing.
+            return <li key={`open-${index}`} className={look} aria-hidden="true" />;
           }
           const name = `${boxLabel(batchId, box.boxNumber)}, ${STATE_LABEL[box.state]}`;
 

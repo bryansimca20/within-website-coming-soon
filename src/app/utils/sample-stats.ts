@@ -17,6 +17,8 @@ export interface IFunnel {
   delivered: number;
   checkedIn: number;
   didNotPay: number;
+  /** A failed payment start, a rejected transfer or a founder cancel: in "sent the form" but no other step. */
+  cancelled: number;
   holdingNow: number;
 }
 
@@ -104,6 +106,7 @@ export function buildFunnel(requests: SampleRequest[], reviewedIds: ReadonlySet<
     delivered: people.filter((request) => request.status === "delivered" || isReviewed(request)).length,
     checkedIn: people.filter(isReviewed).length,
     didNotPay: people.filter((request) => request.status === "expired").length,
+    cancelled: people.filter((request) => request.status === "cancelled").length,
     holdingNow: requests.filter((request) => HOLDING.has(request.status)).length,
   };
 }

@@ -129,7 +129,7 @@ describe("buildFunnel", () => {
       row({ email: "again@example.com", status: "paid", createdAt: minutesAfter(3), paidAt: minutesAfter(4) }),
     ];
 
-    expect(buildFunnel(rows, NO_REVIEWS)).toEqual({ people: 8, paid: 4, shipped: 2, delivered: 1, checkedIn: 0, didNotPay: 1, holdingNow: 2 });
+    expect(buildFunnel(rows, NO_REVIEWS)).toEqual({ people: 8, paid: 4, shipped: 2, delivered: 1, checkedIn: 0, didNotPay: 1, cancelled: 1, holdingNow: 2 });
   });
 
   test("counts a reviewed box that is still shipped as delivered", () => {

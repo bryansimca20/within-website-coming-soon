@@ -6,7 +6,7 @@ import { AdminStatsBars } from "./AdminStatsBars";
 import { AdminStatsCard, AdminStatsEmpty } from "./AdminStatsCard";
 import { AdminStatsColumns } from "./AdminStatsColumns";
 import { AdminStatsLedger } from "./AdminStatsLedger";
-import { percentOf, shareOf } from "./utils/stats-format";
+import { countOf, percentOf, shareOf } from "./utils/stats-format";
 
 /** A no-break space keeps each unit on its number's line in the narrow columns. */
 const BUCKET_LABEL: Record<PayBucket, string> = {
@@ -56,11 +56,11 @@ export function AdminStatsBatchSummary({ batch, boxes, stats }: AdminStatsBatchS
         <AdminStatsLedger batchId={batch.id} boxes={boxes} />
       </AdminStatsCard>
       <div className="grid gap-6 md:grid-cols-2">
-        <AdminStatsCard title="From request to check-in" note={`Share of the ${funnel.people} people who sent the form.`}>
+        <AdminStatsCard title="From request to check-in" note={`Share of the ${countOf(funnel.people, "person", "people")} who sent the form.`}>
           {funnel.people === 0 ? <AdminStatsEmpty>No forms yet.</AdminStatsEmpty> : (
             <>
               <AdminStatsBars rows={steps.map(([label, count]) => ({ label, primary: String(count), secondary: percentOf(count, funnel.people), fills: [{ share: shareOf(count, funnel.people), tone: "ink" }] }))} />
-              <p className="m-0 text-xs text-wi-ink-500">{funnel.didNotPay} did not pay before their hold ended. {funnel.holdingNow} boxes are held now.</p>
+              <p className="m-0 text-xs text-wi-ink-500">{`${funnel.didNotPay} did not pay before their hold ended. ${countOf(funnel.holdingNow, "box is", "boxes are")} held now.${funnel.cancelled === 0 ? "" : ` ${funnel.cancelled} cancelled.`}`}</p>
             </>
           )}
         </AdminStatsCard>

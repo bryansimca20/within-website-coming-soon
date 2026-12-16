@@ -13,6 +13,11 @@ export function boxLabel(batchId: string, boxNumber: number): string {
   return `${batchId.toUpperCase()}-${String(boxNumber).padStart(3, "0")}`;
 }
 
+/** "1 person", "12 people": a count with the right form of its noun. */
+export function countOf(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 /** An average score to one decimal, or "Not yet" before anyone answered. */
 export function formatAverage(value: number | null): string {
   return value === null ? "Not yet" : value.toFixed(1);

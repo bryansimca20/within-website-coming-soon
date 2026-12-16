@@ -1,6 +1,7 @@
 import type { IBatchRow, IFunnel } from "@/app/utils/sample-stats";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import { AdminStatusPill } from "./AdminStatusPill";
 import { formatAverage, percentOf } from "./utils/stats-format";
 
 /** The numbers one table line shows: a batch, or every batch together. */
@@ -31,7 +32,7 @@ function Line({ line, isTotal }: { line: IStatsTableLine; isTotal: boolean }) {
       <TableCell className="font-medium text-wi-black">
         <span className="flex items-center gap-2">
           {line.label}
-          {line.isOpen && <span className="rounded-full bg-wi-black px-2 py-0.5 text-[11px] font-medium text-wi-paper">Open</span>}
+          {line.isOpen && <AdminStatusPill status="open" />}
         </span>
       </TableCell>
       <TableCell className={cell}>{line.boxes}</TableCell>

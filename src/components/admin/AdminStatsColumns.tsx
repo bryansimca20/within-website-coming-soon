@@ -21,7 +21,7 @@ export function AdminStatsColumns({ columns }: AdminStatsColumnsProps) {
     <div className="flex items-end gap-2 sm:gap-2.5">
       {columns.map((column) => (
         <div key={column.label} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-          <span className={cn("text-xs font-medium tabular-nums", column.tone === "empty" ? "text-wi-ink-300" : "text-wi-black")}>{column.value}</span>
+          <span className={cn("text-xs font-medium tabular-nums", column.tone === "empty" ? "text-wi-ink-500" : "text-wi-black")}>{column.value}</span>
           <div
             aria-hidden
             className={cn("w-full rounded-t-[4px]", column.tone === "ink" && "bg-wi-black", column.tone === "soft" && "bg-wi-ink-300", column.tone === "empty" && "bg-transparent")}

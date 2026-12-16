@@ -4,7 +4,7 @@ import { OPTION_LABEL } from "@/components/sample/utils/sample-copy";
 import { AdminStatsBars, type IStatsBar } from "./AdminStatsBars";
 import { AdminStatsCard, AdminStatsEmpty } from "./AdminStatsCard";
 import { AdminStatsSplit } from "./AdminStatsSplit";
-import { formatAverage, percentOf, shareOf } from "./utils/stats-format";
+import { countOf, formatAverage, percentOf, shareOf } from "./utils/stats-format";
 
 const STARS = [5, 4, 3, 2, 1];
 const NO_FORMS = "No forms yet.";
@@ -48,7 +48,7 @@ export function AdminStatsSections({ stats }: AdminStatsSectionsProps) {
 
   return (
     <>
-      <SectionTitle title="Who sent the form" note={`All ${funnel.people} people, paid or not.`} />
+      <SectionTitle title="Who sent the form" note={`${funnel.people === 1 ? "" : "All "}${countOf(funnel.people, "person", "people")}, paid or not.`} />
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <AdminStatsCard title="How they train" note={`Pick all that apply. ${stats.training.answered} answered.`}>
           <Answers answers={stats.training} labels={OPTION_LABEL.trainingType} />
@@ -74,9 +74,9 @@ export function AdminStatsSections({ stats }: AdminStatsSectionsProps) {
         </AdminStatsCard>
       </div>
 
-      <SectionTitle title="After the box arrived" note={`${funnel.checkedIn} people checked in.`} />
+      <SectionTitle title="After the box arrived" note={`${countOf(funnel.checkedIn, "person", "people")} checked in.`} />
       <div className="grid gap-6 md:grid-cols-2">
-        <AdminStatsCard title="Hoped for, then felt" note={`Hoped: share of ${hopedFelt.hopedAnswered} forms. Felt: share of ${hopedFelt.feltAnswered} reviews.`}>
+        <AdminStatsCard title="Hoped for, then felt" note={`Hoped: share of ${countOf(hopedFelt.hopedAnswered, "form", "forms")}. Felt: share of ${countOf(hopedFelt.feltAnswered, "review", "reviews")}.`}>
           {hopedFelt.hopedAnswered === 0 && hopedFelt.feltAnswered === 0 ? <AdminStatsEmpty>{NO_FORMS}</AdminStatsEmpty> : (
             <>
               <ul className="m-0 flex list-none gap-5 p-0 text-xs text-wi-ink-500">
@@ -94,7 +94,7 @@ export function AdminStatsSections({ stats }: AdminStatsSectionsProps) {
             </>
           )}
         </AdminStatsCard>
-        <AdminStatsCard title="How they rated it" note={`${ratings.rated} reviews with stars.`}>
+        <AdminStatsCard title="How they rated it" note={`${countOf(ratings.rated, "review", "reviews")} with stars.`}>
           {ratings.rated === 0 ? <AdminStatsEmpty>No check-ins yet.</AdminStatsEmpty> : (
             <>
               <AdminStatsBars rows={STARS.map((stars) => {
