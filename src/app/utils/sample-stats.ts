@@ -1,5 +1,6 @@
+import { FEEDBACK_FELT, HEARD_FROM, HOPE, SESSION_LENGTH, SESSIONS_PER_WEEK, TRAINING_TYPE, WHY_REASON } from "@/app/utils/sample-options";
 import type { SampleBatch, SampleRequest, SampleRequestStatus } from "@/db/schema";
-import type { IReviewRow } from "@/services/sample-review.service";
+import { type IReviewRow, type IReviewSummary, summarizeReviews } from "@/services/sample-review.service";
 
 /** Everything the statistics page counts from: non-test shipped requests, every batch, every review. */
 export interface IStatsInput {
@@ -152,4 +153,122 @@ export function buildLedger(batch: SampleBatch, requests: SampleRequest[], revie
   const open = Array.from({ length: Math.max(0, batch.capacity - claimed.length) }, (): ILedgerBox => ({ requestId: null, boxNumber: null, state: "open" }));
 
   return [...claimed, ...open];
+}
+
+/** How many people picked one answer. Keys are option keys, or city names for cities. */
+export interface ICount {
+  key: string;
+  count: number;
+}
+
+/** One question's answers: `answered` is the base every share uses. */
+export interface IAnswers {
+  answered: number;
+  counts: ICount[];
+}
+
+/** Hoped for (from the form) next to felt (from reviews), each with its own base. */
+export interface IHopedFelt {
+  hopedAnswered: number;
+  feltAnswered: number;
+  rows: { key: string; hoped: number; felt: number }[];
+}
+
+/** Everything one scope (a batch, or all batches) shows. */
+export interface IScopeStats {
+  funnel: IFunnel;
+  timeToPay: ITimeToPay;
+  training: IAnswers;
+  sessionsPerWeek: IAnswers;
+  sessionLength: IAnswers;
+  cities: IAnswers;
+  why: IAnswers;
+  heardFrom: IAnswers;
+  hopedFelt: IHopedFelt;
+  ratings: IReviewSummary;
+}
+
+/** One line of the batch comparison table. */
+export interface IBatchRow {
+  batch: SampleBatch;
+  funnel: IFunnel;
+  paidWithinHour: number;
+  averageStars: number | null;
+}
+
+/** The key of the row that sums every city outside the top five. */
+export const OTHER_CITIES = "other_cities";
+
+const TOP_CITIES = 5;
+/** The hopes the review asks about again, in form order. "Other" is free text on both sides, so it never pairs. */
+const SHARED_HOPES = HOPE.filter((key) => key !== "other" && (FEEDBACK_FELT as readonly string[]).includes(key));
+
+/** Most picked first, ties in option order, "other" last. */
+function byCount(counts: ICount[]): ICount[] {
+  return [...counts].sort((a, b) => Number(a.key === "other") - Number(b.key === "other") || b.count - a.count);
+}
+
+function countAnswers(people: SampleRequest[], pick: (request: SampleRequest) => readonly string[] | null, options: readonly string[], order: "count" | "options"): IAnswers {
+  const answers = people.map(pick).filter((picked): picked is readonly string[] => picked !== null && picked.length > 0);
+  const tally = new Map<string, number>(options.map((key) => [key, 0]));
+  for (const picked of answers) for (const key of new Set(picked)) if (tally.has(key)) tally.set(key, (tally.get(key) ?? 0) + 1);
+  const counts = options.map((key) => ({ key, count: tally.get(key) ?? 0 }));
+
+  return { answered: answers.length, counts: order === "count" ? byCount(counts) : counts };
+}
+
+function countCities(people: SampleRequest[]): IAnswers {
+  const cities = people.flatMap((request) => (request.city === null || request.city.trim() === "" ? [] : [request.city.trim()]));
+  const tally = new Map<string, number>();
+  for (const city of cities) tally.set(city, (tally.get(city) ?? 0) + 1);
+  const sorted = [...tally].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
+  const rest = sorted.slice(TOP_CITIES).reduce((total, city) => total + city.count, 0);
+
+  return { answered: cities.length, counts: rest === 0 ? sorted : [...sorted.slice(0, TOP_CITIES), { key: OTHER_CITIES, count: rest }] };
+}
+
+const single = (value: string | null): readonly string[] | null => (value === null ? null : [value]);
+
+/** One scope's numbers: a batch, or every batch when `batchId` is null. Test and seeded requests never count. */
+export function buildScopeStats(input: IStatsInput, batchId: string | null): IScopeStats {
+  const scope = input.requests.filter((request) => !request.isTest && request.source === "shipped" && (batchId === null || request.batchId === batchId));
+  const scopeIds = new Set(scope.map((request) => request.id));
+  const reviews = input.reviews.filter((reviewRow) => reviewRow.requestId !== null && scopeIds.has(reviewRow.requestId));
+  const reviewedIds = new Set(reviews.flatMap((reviewRow) => (reviewRow.requestId === null ? [] : [reviewRow.requestId])));
+  const people = keepPeople(scope);
+  const ratings = summarizeReviews(reviews);
+  const hopes = countAnswers(people, (request) => request.hopes, SHARED_HOPES, "options");
+
+  return {
+    funnel: buildFunnel(scope, reviewedIds),
+    timeToPay: buildTimeToPay(people),
+    training: countAnswers(people, (request) => request.trainingTypes, TRAINING_TYPE, "count"),
+    sessionsPerWeek: countAnswers(people, (request) => single(request.sessionsPerWeek), SESSIONS_PER_WEEK, "options"),
+    sessionLength: countAnswers(people, (request) => single(request.sessionLength), SESSION_LENGTH, "options"),
+    cities: countCities(people),
+    why: countAnswers(people, (request) => request.whyReasons, WHY_REASON, "count"),
+    heardFrom: countAnswers(people, (request) => single(request.heardFrom), HEARD_FROM, "count"),
+    hopedFelt: {
+      hopedAnswered: hopes.answered,
+      feltAnswered: ratings.feltAnswered,
+      rows: hopes.counts.map(({ key, count }) => ({ key, hoped: count, felt: ratings.felt[key as keyof typeof ratings.felt] ?? 0 })),
+    },
+    ratings,
+  };
+}
+
+/** Batch numbers come from ids: `b02` is 2. */
+function batchNumber(id: string): number {
+  return Number(/^b(\d+)$/.exec(id)?.[1] ?? 0);
+}
+
+/** One comparison row per batch, newest first. */
+export function buildBatchRows(input: IStatsInput): IBatchRow[] {
+  return [...input.batches]
+    .sort((a, b) => batchNumber(b.id) - batchNumber(a.id))
+    .map((batch) => {
+      const stats = buildScopeStats(input, batch.id);
+
+      return { batch, funnel: stats.funnel, paidWithinHour: stats.timeToPay.withinHour, averageStars: stats.ratings.average };
+    });
 }

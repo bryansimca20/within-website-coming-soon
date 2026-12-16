@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest";
 
 import type { SampleBatch, SampleRequest } from "@/db/schema";
+import type { IReviewRow } from "@/services/sample-review.service";
 
 import { minutesAfter, NOW, sampleValues } from "../../../test/sample-fixtures";
-import { buildFunnel, buildLedger, buildTimeToPay, keepPeople } from "./sample-stats";
+import { buildBatchRows, buildFunnel, buildLedger, buildScopeStats, buildTimeToPay, keepPeople, OTHER_CITIES } from "./sample-stats";
 
 let counter = 0;
 
@@ -81,6 +82,12 @@ function row(patch: Partial<SampleRequest> = {}): SampleRequest {
 
 function batch(patch: Partial<SampleBatch> = {}): SampleBatch {
   return { id: "b01", label: "Batch 01", capacity: 5, phase: "open", paymentMethod: "xendit", paymentWindowMinutes: 60, createdAt: NOW, ...patch };
+}
+
+function review(patch: Partial<IReviewRow> = {}): IReviewRow {
+  counter += 1;
+
+  return { id: `rev-${counter}`, requestId: null, batchId: "b01", source: "shipped", name: null, boxLabel: null, rating: null, headline: null, review: null, taste: null, effectiveness: null, felt: [], shareConsent: null, createdAt: NOW, ...patch };
 }
 
 const NO_REVIEWS: ReadonlySet<string> = new Set();
@@ -206,5 +213,107 @@ describe("buildLedger", () => {
     const rows = [1, 2, 3].map((boxNumber) => row({ boxNumber, status: "shipped", paidAt: NOW }));
 
     expect(buildLedger(batch({ capacity: 2 }), rows, NO_REVIEWS).map((box) => box.state)).toEqual(["shipped", "shipped", "shipped"]);
+  });
+});
+
+describe("buildScopeStats", () => {
+  test("counts pick-all answers against the people who answered, every option listed", () => {
+    const requests = [row({ trainingTypes: ["running", "hyrox"] }), row({ trainingTypes: ["running"] }), row({ trainingTypes: [] })];
+    const { training } = buildScopeStats({ batches: [batch()], requests, reviews: [] }, "b01");
+
+    expect(training.answered).toBe(2);
+    expect(training.counts).toEqual([
+      { key: "running", count: 2 },
+      { key: "hyrox", count: 1 },
+      { key: "gym", count: 0 },
+      { key: "cycling", count: 0 },
+      { key: "padel", count: 0 },
+      { key: "other", count: 0 },
+    ]);
+  });
+
+  test("keeps the five biggest cities and sums the rest", () => {
+    const cities = ["Jakarta Selatan", "Jakarta Selatan", "Jakarta Selatan", "Tangerang", "Tangerang", "Bandung", "Bekasi", "Bogor", "Depok", "Jakarta Barat"];
+    const { cities: result } = buildScopeStats({ batches: [batch()], requests: cities.map((city) => row({ city })), reviews: [] }, "b01");
+
+    expect(result.answered).toBe(10);
+    expect(result.counts).toEqual([
+      { key: "Jakarta Selatan", count: 3 },
+      { key: "Tangerang", count: 2 },
+      { key: "Bandung", count: 1 },
+      { key: "Bekasi", count: 1 },
+      { key: "Bogor", count: 1 },
+      { key: OTHER_CITIES, count: 2 },
+    ]);
+  });
+
+  test("keeps the option order for sessions a week", () => {
+    const requests = [...[1, 2, 3].map(() => row({ sessionsPerWeek: "five_plus" })), row({ sessionsPerWeek: "one_to_two" })];
+
+    expect(buildScopeStats({ batches: [batch()], requests, reviews: [] }, "b01").sessionsPerWeek.counts).toEqual([
+      { key: "one_to_two", count: 1 },
+      { key: "three_to_four", count: 0 },
+      { key: "five_plus", count: 3 },
+    ]);
+  });
+
+  test("pairs what people hoped for with what reviewers felt, each against its own base", () => {
+    const first = row({ hopes: ["less_cramping"] });
+    const second = row({ hopes: ["less_cramping"] });
+    const reviews = [review({ requestId: first.id, felt: ["less_cramping", "no_difference"] })];
+    const { hopedFelt } = buildScopeStats({ batches: [batch()], requests: [first, second], reviews }, "b01");
+
+    expect(hopedFelt).toEqual({
+      hopedAnswered: 2,
+      feltAnswered: 1,
+      rows: [
+        { key: "more_energy", hoped: 0, felt: 0 },
+        { key: "less_cramping", hoped: 2, felt: 1 },
+        { key: "faster_recovery", hoped: 0, felt: 0 },
+        { key: "felt_hydrated", hoped: 0, felt: 0 },
+      ],
+    });
+  });
+
+  test("returns zeros and no averages for an empty scope", () => {
+    const stats = buildScopeStats({ batches: [], requests: [], reviews: [] }, null);
+
+    expect(stats.funnel.people).toBe(0);
+    expect(stats.training.answered).toBe(0);
+    expect(stats.cities.counts).toEqual([]);
+    expect(stats.ratings.average).toBeNull();
+    expect(stats.timeToPay.medianMinutes).toBeNull();
+  });
+
+  test("counts a person once across batches in All batches, but per batch in a batch", () => {
+    const requests = [
+      row({ email: "x@example.com", batchId: "b01", status: "expired" }),
+      row({ email: "x@example.com", batchId: "b02", status: "paid", paidAt: minutesAfter(10), createdAt: minutesAfter(5) }),
+    ];
+    const input = { batches: [batch(), batch({ id: "b02", label: "Batch 02" })], requests, reviews: [] };
+
+    expect(buildScopeStats(input, null).funnel).toMatchObject({ people: 1, paid: 1, didNotPay: 0 });
+    expect(buildScopeStats(input, "b01").funnel).toMatchObject({ people: 1, paid: 0, didNotPay: 1 });
+  });
+
+  test("leaves out test and seeded requests", () => {
+    const requests = [row(), row({ isTest: true }), row({ source: "in_person", batchId: null, boxNumber: null })];
+
+    expect(buildScopeStats({ batches: [batch()], requests, reviews: [] }, null).funnel.people).toBe(1);
+  });
+});
+
+describe("buildBatchRows", () => {
+  test("lists batches newest first with their own payment speed and stars", () => {
+    const fast = row({ batchId: "b01", status: "paid", paidAt: minutesAfter(30) });
+    const slow = row({ batchId: "b01", status: "paid", paidAt: minutesAfter(90) });
+    const second = row({ batchId: "b02", status: "paid", paidAt: minutesAfter(10) });
+    const reviews = [review({ requestId: fast.id, rating: 4 }), review({ requestId: second.id, batchId: "b02", rating: 2 })];
+    const rows = buildBatchRows({ batches: [batch(), batch({ id: "b02", label: "Batch 02" })], requests: [fast, slow, second], reviews });
+
+    expect(rows.map((batchRow) => [batchRow.batch.id, batchRow.funnel.paid, batchRow.paidWithinHour, batchRow.averageStars])).toEqual([
+      ["b02", 1, 1, 2],
+      ["b01", 2, 1, 4],
+    ]);
   });
 });
