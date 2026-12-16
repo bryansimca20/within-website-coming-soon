@@ -23,6 +23,8 @@ export interface IReviewRow {
   taste: number | null;
   effectiveness: number | null;
   felt: FeedbackFelt[];
+  /** What they wrote when they picked "Other" for how they felt. */
+  feltOther: string | null;
   /** Null on old six-question check-ins, which were never asked. */
   shareConsent: ReviewShareConsent | null;
   createdAt: Date;
@@ -95,6 +97,7 @@ export class SampleReviewService {
       taste: feedback.tasteRating,
       effectiveness: feedback.effectiveness,
       felt: (feedback.felt ?? []).filter((key): key is FeedbackFelt => (FEEDBACK_FELT as readonly string[]).includes(key)),
+      feltOther: feedback.feltOther,
       shareConsent: feedback.shareConsent,
       createdAt: feedback.createdAt,
     }));

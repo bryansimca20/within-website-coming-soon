@@ -27,13 +27,13 @@ describe("SampleStatsService.load", () => {
     await SampleRequestService.claim(db, "b01", sampleValues({ email: "test@example.com" }), NOW, { isTest: true });
     await SampleRequestService.seed(db, seedValues({ email: "seeded@example.com" }), NOW);
     if (real.kind !== "claimed") throw new Error(real.kind);
-    await db.insert(sampleFeedback).values({ requestId: real.request.id, email: "real@example.com", rating: 5 });
+    await db.insert(sampleFeedback).values({ requestId: real.request.id, email: "real@example.com", rating: 5, feltOther: "Calmer" });
 
     const input = await SampleStatsService.load(db, NOW);
 
     expect(input.requests.map((request) => request.email)).toEqual(["real@example.com"]);
     expect(input.batches.map((batch) => batch.id)).toEqual(["b01"]);
-    expect(input.reviews.map((review) => [review.requestId, review.rating])).toEqual([[real.request.id, 5]]);
+    expect(input.reviews.map((review) => [review.requestId, review.rating, review.feltOther])).toEqual([[real.request.id, 5, "Calmer"]]);
   });
 
   test("expires lapsed holds before anything is counted", async () => {
