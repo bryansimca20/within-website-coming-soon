@@ -25,10 +25,11 @@ export function AdminStatsColumns({ columns }: AdminStatsColumnsProps) {
           <div
             aria-hidden
             className={cn("w-full rounded-t-[4px]", column.tone === "ink" && "bg-wi-black", column.tone === "soft" && "bg-wi-ink-300", column.tone === "empty" && "bg-transparent")}
-            style={{ height: `${column.tone === "empty" ? 0 : Math.max(2, Math.round(Math.min(1, column.share) * MAX_HEIGHT))}px` }}
+            style={{ height: `${column.tone === "empty" || column.share <= 0 ? 0 : Math.max(2, Math.round(Math.min(1, column.share) * MAX_HEIGHT))}px` }}
           />
           <div aria-hidden className="h-px w-full bg-wi-line-strong" />
-          <span className="text-center text-xs leading-4 text-wi-ink-500">{column.label}</span>
+          {/* Room for two lines, so a one-line label does not drop its column below the shared baseline. */}
+          <span className="min-h-8 text-center text-xs leading-4 text-wi-ink-500">{column.label}</span>
         </div>
       ))}
     </div>

@@ -33,6 +33,9 @@ POST /api/webhooks/biteship?token=      order re-fetched from Biteship, shipped/
 /sample/feedback[?code=]                QR landing; matched by token, else by email
 /admin                                  overview: in transit, delivered, failed, feedback rate, failed and
                                         stuck deliveries with the courier's note, every batch side by side, New batch
+/admin/statistics[?batch=]               one batch or all: box grid, form to check-in, time to pay, form answers,
+                                        hoped vs felt, ratings, batch table. Counts people (one row per email, the
+                                        furthest along); a reviewed box counts as delivered (src/app/utils/sample-stats.ts)
 /admin/reviews[?batch=&stars=]          review score: average stars, star split, taste, effectiveness, felt, each review
 /admin/reviews/export/judgeme[?handle=] shareable reviews as a Judge.me import CSV
 /admin/batches/[batchId]/requests       one batch: status, payment method, capacity, hold, counts, Payments to confirm,

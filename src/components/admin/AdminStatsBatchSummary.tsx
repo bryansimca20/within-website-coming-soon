@@ -8,14 +8,15 @@ import { AdminStatsColumns } from "./AdminStatsColumns";
 import { AdminStatsLedger } from "./AdminStatsLedger";
 import { percentOf, shareOf } from "./utils/stats-format";
 
+/** A no-break space keeps each unit on its number's line in the narrow columns. */
 const BUCKET_LABEL: Record<PayBucket, string> = {
-  under_5: "Under 5 min",
-  from_5_to_15: "5 to 15 min",
-  from_15_to_30: "15 to 30 min",
-  from_30_to_60: "30 to 60 min",
-  from_1_to_6_h: "1 to 6 h",
-  from_6_to_24_h: "6 to 24 h",
-  over_24_h: "Over 24 h",
+  under_5: "Under 5 min",
+  from_5_to_15: "5 to 15 min",
+  from_15_to_30: "15 to 30 min",
+  from_30_to_60: "30 to 60 min",
+  from_1_to_6_h: "1 to 6 h",
+  from_6_to_24_h: "6 to 24 h",
+  over_24_h: "Over 24 h",
 };
 
 interface AdminStatsBatchSummaryProps {

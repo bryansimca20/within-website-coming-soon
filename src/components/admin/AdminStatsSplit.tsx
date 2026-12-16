@@ -12,7 +12,7 @@ interface AdminStatsSplitProps {
   total: number;
 }
 
-/** One bar split by an ordered answer, with a key that lists each part, darkest first. */
+/** One bar split by an ordered answer, with a key that lists each part in the bar's order. */
 export function AdminStatsSplit({ title, segments, total }: AdminStatsSplitProps) {
   const toned = segments.map((segment, index) => ({ ...segment, tone: TONES[index] ?? "bg-wi-black" }));
 
@@ -26,7 +26,7 @@ export function AdminStatsSplit({ title, segments, total }: AdminStatsSplitProps
         {total === 0 && <div className="h-full flex-1 rounded-[3px] bg-wi-mist" />}
       </div>
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-        {[...toned].reverse().map((segment) => (
+        {toned.map((segment) => (
           <li key={segment.label} className="flex items-center gap-2 text-[13px] leading-[18px]">
             <span aria-hidden className={cn("size-2.5 shrink-0 rounded-[3px]", segment.tone)} />
             <span className="min-w-0 flex-1 text-wi-ink-700">{segment.label}</span>
