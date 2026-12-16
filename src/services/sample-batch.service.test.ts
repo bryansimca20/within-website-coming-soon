@@ -143,6 +143,42 @@ describe("SampleBatchService.setCapacity", () => {
   });
 });
 
+describe("SampleBatchService.setPaymentWindow", () => {
+  const RANGE = "Hold must be a whole number of minutes from 15 to 1440.";
+
+  test("saves minutes within bounds", async () => {
+    expect(await SampleBatchService.setPaymentWindow(db, "b01", 60)).toEqual({ ok: true });
+    expect((await SampleBatchService.findById(db, "b01"))?.paymentWindowMinutes).toBe(60);
+    expect(await SampleBatchService.setPaymentWindow(db, "b01", 15)).toEqual({ ok: true });
+    expect(await SampleBatchService.setPaymentWindow(db, "b01", 1440)).toEqual({ ok: true });
+  });
+
+  test("refuses values outside 15 to 1440, fractions and non-numbers", async () => {
+    for (const minutes of [14, 1441, 60.5, 0, Number.NaN]) {
+      expect(await SampleBatchService.setPaymentWindow(db, "b01", minutes)).toEqual({ ok: false, message: RANGE });
+    }
+    expect((await SampleBatchService.findById(db, "b01"))?.paymentWindowMinutes).toBe(1440);
+  });
+
+  test("refuses a closed batch and an unknown one", async () => {
+    await SampleBatchService.setPhase(db, "b01", "closed");
+
+    expect(await SampleBatchService.setPaymentWindow(db, "b01", 60)).toEqual({ ok: false, message: "Batch 01 is closed. Its hold can't change." });
+    expect((await SampleBatchService.findById(db, "b01"))?.paymentWindowMinutes).toBe(1440);
+    expect(await SampleBatchService.setPaymentWindow(db, "b99", 60)).toEqual({ ok: false, message: "That batch no longer exists." });
+  });
+
+  test("keeps existing holds and gives the next claim the new window", async () => {
+    const first = await SampleRequestService.claim(db, "b01", sampleValues({ email: "first@example.com" }), NOW);
+    await SampleBatchService.setPaymentWindow(db, "b01", 60);
+    const second = await SampleRequestService.claim(db, "b01", sampleValues({ email: "second@example.com" }), NOW);
+    if (first.kind !== "claimed" || second.kind !== "claimed") throw new Error(`${first.kind} ${second.kind}`);
+
+    expect((await SampleRequestService.findById(db, first.request.id))?.expiresAt).toEqual(minutesAfter(1440));
+    expect(second.request.expiresAt).toEqual(minutesAfter(60));
+  });
+});
+
 describe("SampleBatchService.forSamplePage", () => {
   test("prefers the open batch", async () => {
     await makeBatch();

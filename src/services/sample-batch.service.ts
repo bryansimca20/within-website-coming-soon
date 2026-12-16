@@ -51,6 +51,9 @@ const UNPAID_LIVE_STATUSES: SampleRequestStatus[] = ["pending_payment", "awaitin
 
 const MIN_CAPACITY = 1;
 const MAX_CAPACITY = 10_000;
+/** How long a new request may hold a box unpaid, in minutes. */
+export const MIN_PAYMENT_WINDOW_MINUTES = 15;
+export const MAX_PAYMENT_WINDOW_MINUTES = 1440;
 const UNIQUE_VIOLATION = "23505";
 
 /** Batch numbers come from ids: `b02` is 2, `b100` is 100. */
@@ -237,6 +240,24 @@ export class SampleBatchService {
     const batch = await SampleBatchService.findById(db, batchId);
 
     return { ok: false, message: batch === null ? "That batch no longer exists." : `${batch.label} is closed. Its capacity can't change.` };
+  }
+
+  /** Changes how long a batch's new requests hold a box unpaid. Existing holds keep their expiry. Refused once the batch is closed. */
+  static async setPaymentWindow(db: SampleDatabase, batchId: string, minutes: number): Promise<SetCapacityResult> {
+    if (!Number.isInteger(minutes) || minutes < MIN_PAYMENT_WINDOW_MINUTES || minutes > MAX_PAYMENT_WINDOW_MINUTES) {
+      return { ok: false, message: `Hold must be a whole number of minutes from ${MIN_PAYMENT_WINDOW_MINUTES} to ${MAX_PAYMENT_WINDOW_MINUTES}.` };
+    }
+    const rows = await db
+      .update(sampleBatches)
+      .set({ paymentWindowMinutes: minutes })
+      .where(and(eq(sampleBatches.id, batchId), ne(sampleBatches.phase, "closed")))
+      .returning({ id: sampleBatches.id });
+    if (rows.length > 0) {
+      return { ok: true };
+    }
+    const batch = await SampleBatchService.findById(db, batchId);
+
+    return { ok: false, message: batch === null ? "That batch no longer exists." : `${batch.label} is closed. Its hold can't change.` };
   }
 
   /** The batch /sample shows: the open one, else the newest coming soon, else the newest. */
