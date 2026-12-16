@@ -4,7 +4,7 @@ import type { SampleBatch, SampleRequest } from "@/db/schema";
 import type { IReviewRow } from "@/services/sample-review.service";
 
 import { minutesAfter, NOW, sampleValues } from "../../../test/sample-fixtures";
-import { buildBatchRows, buildFunnel, buildLedger, buildScopeStats, buildTimeToPay, keepPeople, OTHER_CITIES } from "./sample-stats";
+import { buildBatchRows, buildFunnel, buildLedger, buildScopeStats, buildTimeToPay, groupText, keepPeople, OTHER_CITIES } from "./sample-stats";
 
 let counter = 0;
 
@@ -87,7 +87,7 @@ function batch(patch: Partial<SampleBatch> = {}): SampleBatch {
 function review(patch: Partial<IReviewRow> = {}): IReviewRow {
   counter += 1;
 
-  return { id: `rev-${counter}`, requestId: null, batchId: "b01", source: "shipped", name: null, boxLabel: null, rating: null, headline: null, review: null, taste: null, effectiveness: null, felt: [], shareConsent: null, createdAt: NOW, ...patch };
+  return { id: `rev-${counter}`, requestId: null, batchId: "b01", source: "shipped", name: null, boxLabel: null, rating: null, headline: null, review: null, taste: null, effectiveness: null, felt: [], feltOther: null, shareConsent: null, createdAt: NOW, ...patch };
 }
 
 const NO_REVIEWS: ReadonlySet<string> = new Set();
@@ -315,5 +315,43 @@ describe("buildBatchRows", () => {
       ["b02", 1, 1, 2],
       ["b01", 2, 1, 4],
     ]);
+  });
+});
+
+describe("groupText", () => {
+  test("groups the same text across case and spaces, skipping empty answers", () => {
+    expect(groupText(["Trail running", " trail  running ", "Swimming", null, "", "   "])).toEqual({
+      answered: 3,
+      groups: [
+        { text: "Trail running", count: 2 },
+        { text: "Swimming", count: 1 },
+      ],
+    });
+  });
+
+  test("orders ties by text, ignoring case", () => {
+    expect(groupText(["b", "A"]).groups.map((group) => group.text)).toEqual(["A", "b"]);
+  });
+});
+
+describe("buildScopeStats written answers", () => {
+  test("reads only the kept row of each person and never a test row", () => {
+    const requests = [
+      row({ email: "swap@example.com", status: "expired", createdAt: NOW, trainingTypes: ["other"], trainingOther: "Swim" }),
+      row({ email: "swap@example.com", status: "paid", createdAt: minutesAfter(5), paidAt: minutesAfter(6), trainingTypes: ["other"], trainingOther: "Rowing" }),
+      row({ isTest: true, trainingTypes: ["other"], trainingOther: "Test sport" }),
+    ];
+
+    expect(buildScopeStats({ batches: [batch()], requests, reviews: [] }, "b01").written.training).toEqual({ answered: 1, groups: [{ text: "Rowing", count: 1 }] });
+  });
+
+  test("reads felt text from reviews in scope only, and clubs from the form", () => {
+    const inside = row({ runClub: "Bandung Runners" });
+    const outside = row({ batchId: "b02" });
+    const reviews = [review({ requestId: inside.id, feltOther: "Less tired" }), review({ requestId: outside.id, feltOther: "Not counted" })];
+    const { written } = buildScopeStats({ batches: [batch()], requests: [inside, outside], reviews }, "b01");
+
+    expect(written.felt.groups).toEqual([{ text: "Less tired", count: 1 }]);
+    expect(written.clubs.groups).toEqual([{ text: "Bandung Runners", count: 1 }]);
   });
 });

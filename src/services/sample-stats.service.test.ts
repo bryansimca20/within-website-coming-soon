@@ -24,16 +24,18 @@ afterEach(async () => {
 describe("SampleStatsService.load", () => {
   test("loads real shipped requests only, every batch and the reviews", async () => {
     const real = await SampleRequestService.claim(db, "b01", sampleValues({ email: "real@example.com" }), NOW);
-    await SampleRequestService.claim(db, "b01", sampleValues({ email: "test@example.com" }), NOW, { isTest: true });
+    const testClaim = await SampleRequestService.claim(db, "b01", sampleValues({ email: "test@example.com" }), NOW, { isTest: true });
     await SampleRequestService.seed(db, seedValues({ email: "seeded@example.com" }), NOW);
-    if (real.kind !== "claimed") throw new Error(real.kind);
-    await db.insert(sampleFeedback).values({ requestId: real.request.id, email: "real@example.com", rating: 5 });
+    if (real.kind !== "claimed" || testClaim.kind !== "claimed") throw new Error(`${real.kind} ${testClaim.kind}`);
+    await db.insert(sampleFeedback).values({ requestId: real.request.id, email: "real@example.com", rating: 5, feltOther: "Calmer" });
+    // A review on a test order, whose written answer must never reach the page.
+    await db.insert(sampleFeedback).values({ requestId: testClaim.request.id, email: "test@example.com", rating: 1, feltOther: "Test felt" });
 
     const input = await SampleStatsService.load(db, NOW);
 
     expect(input.requests.map((request) => request.email)).toEqual(["real@example.com"]);
     expect(input.batches.map((batch) => batch.id)).toEqual(["b01"]);
-    expect(input.reviews.map((review) => [review.requestId, review.rating])).toEqual([[real.request.id, 5]]);
+    expect(input.reviews.map((review) => [review.requestId, review.rating, review.feltOther])).toEqual([[real.request.id, 5, "Calmer"]]);
   });
 
   test("expires lapsed holds before anything is counted", async () => {

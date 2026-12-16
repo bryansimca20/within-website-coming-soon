@@ -177,6 +177,39 @@ export interface IHopedFelt {
   rows: { key: string; hoped: number; felt: number }[];
 }
 
+/** Free text grouped by its words: `answered` people wrote something; each group shows the first spelling seen. */
+export interface ITextAnswers {
+  answered: number;
+  groups: { text: string; count: number }[];
+}
+
+/** The free text behind each "Other", plus the optional club answer. */
+export interface IWrittenAnswers {
+  training: ITextAnswers;
+  why: ITextAnswers;
+  heardFrom: ITextAnswers;
+  hopes: ITextAnswers;
+  felt: ITextAnswers;
+  clubs: ITextAnswers;
+}
+
+/** Groups free text that matches after trimming, collapsing spaces and ignoring case. Most common first, then by text. */
+export function groupText(values: (string | null)[]): ITextAnswers {
+  const groups = new Map<string, { text: string; count: number }>();
+  let answered = 0;
+  for (const value of values) {
+    const text = (value ?? "").trim().replace(/\s+/g, " ");
+    if (text === "") continue;
+    answered += 1;
+    const key = text.toLowerCase();
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, { text, count: 1 });
+    else group.count += 1;
+  }
+
+  return { answered, groups: [...groups.values()].sort((a, b) => b.count - a.count || a.text.localeCompare(b.text, undefined, { sensitivity: "base" })) };
+}
+
 /** Everything one scope (a batch, or all batches) shows. */
 export interface IScopeStats {
   funnel: IFunnel;
@@ -189,6 +222,7 @@ export interface IScopeStats {
   heardFrom: IAnswers;
   hopedFelt: IHopedFelt;
   ratings: IReviewSummary;
+  written: IWrittenAnswers;
 }
 
 /** One line of the batch comparison table. */
@@ -257,6 +291,14 @@ export function buildScopeStats(input: IStatsInput, batchId: string | null): ISc
       rows: hopes.counts.map(({ key, count }) => ({ key, hoped: count, felt: ratings.felt[key as keyof typeof ratings.felt] ?? 0 })),
     },
     ratings,
+    written: {
+      training: groupText(people.map((request) => request.trainingOther)),
+      why: groupText(people.map((request) => request.whyOther)),
+      heardFrom: groupText(people.map((request) => request.heardFromOther)),
+      hopes: groupText(people.map((request) => request.hopesOther)),
+      felt: groupText(reviews.map((reviewRow) => reviewRow.feltOther)),
+      clubs: groupText(people.map((request) => request.runClub)),
+    },
   };
 }
 
