@@ -41,7 +41,7 @@ export function AdminBatchSettings({ id, label, capacity, phase, paymentMethod, 
             <input type="hidden" name="batchId" value={id} />
             <label htmlFor={`capacity-${id}`}>Capacity</label>
             <Input key={capacity} id={`capacity-${id}`} name="capacity" type="number" min={1} max={10000} defaultValue={capacity} className="h-8 w-20 bg-wi-paper tabular-nums" />
-            <Button type="submit" size="sm" variant="secondary" disabled={isPending}>{isPending ? "Saving" : "Save"}</Button>
+            <Button type="submit" size="sm" variant="secondary" disabled={isPending} aria-label="Save capacity">{isPending ? "Saving" : "Save"}</Button>
             {state !== null && "error" in state && <p role="alert" className="m-0 text-xs text-wi-error">{state.error}</p>}
             {state !== null && "saved" in state && <p role="status" className="m-0 text-xs font-medium text-wi-success">Saved.</p>}
           </form>
@@ -54,7 +54,7 @@ export function AdminBatchSettings({ id, label, capacity, phase, paymentMethod, 
             <label htmlFor={`hold-${id}`}>Hold</label>
             <Input key={paymentWindowMinutes} id={`hold-${id}`} name="minutes" type="number" min={15} max={1440} step={1} defaultValue={paymentWindowMinutes} aria-describedby={`hold-help-${id}`} className="h-8 w-20 bg-wi-paper tabular-nums" />
             <span>minutes</span>
-            <Button type="submit" size="sm" variant="secondary" disabled={isHoldPending}>{isHoldPending ? "Saving" : "Save"}</Button>
+            <Button type="submit" size="sm" variant="secondary" disabled={isHoldPending} aria-label="Save hold">{isHoldPending ? "Saving" : "Save"}</Button>
             {holdState !== null && "error" in holdState && <p role="alert" className="m-0 text-xs text-wi-error">{holdState.error}</p>}
             {holdState !== null && "saved" in holdState && <p role="status" className="m-0 text-xs font-medium text-wi-success">Saved.</p>}
           </form>
