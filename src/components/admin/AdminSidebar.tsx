@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatCenteredText, CircleNotch, DownloadSimple, Gift, HandHeart, SignOut, SquaresFour, Tray } from "@phosphor-icons/react";
+import { ChartBar, ChatCenteredText, CircleNotch, DownloadSimple, Gift, HandHeart, SignOut, SquaresFour, Tray } from "@phosphor-icons/react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
@@ -102,6 +102,13 @@ export function AdminSidebar({ batches, issues }: AdminSidebarProps) {
                 <AdminIssueCount count={issues} label={`${issues} deliveries need attention`} />
                 <AdminNavPending />
               </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton className={ACTIVE} isActive={pathname === "/admin/statistics"} render={<Link href="/admin/statistics" />}>
+              <ChartBar />
+              <span>Statistics</span>
+              <AdminNavPending />
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
