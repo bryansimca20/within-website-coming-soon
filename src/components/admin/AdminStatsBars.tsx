@@ -19,7 +19,7 @@ export function AdminStatsBars({ rows }: AdminStatsBarsProps) {
       {rows.map((row) => (
         <li key={row.label} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3 text-[13px] leading-[18px]">
-            <span className="min-w-0 text-wi-ink-700">{row.label}</span>
+            <span className="min-w-0 break-words text-wi-ink-700">{row.label}</span>
             <span className="flex shrink-0 gap-2 tabular-nums">
               <span className="font-medium text-wi-black">{row.primary}</span>
               {row.secondary !== undefined && <span className="min-w-9 text-right text-wi-ink-500">{row.secondary}</span>}

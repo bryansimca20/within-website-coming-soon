@@ -16,7 +16,7 @@ export function AdminStatsWritten({ answers, label }: AdminStatsWrittenProps) {
 
   return (
     <details className="group rounded-[calc(var(--wi-radius-card)-6px)] bg-wi-paper-dim">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[calc(var(--wi-radius-card)-6px)] px-3 py-2.5 text-[13px] text-wi-ink-700 outline-none focus-visible:ring-2 focus-visible:ring-wi-black/30 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[calc(var(--wi-radius-card)-6px)] px-3 py-2.5 text-[13px] text-wi-ink-700 outline-hidden focus-visible:ring-2 focus-visible:ring-wi-black/40 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
         <span>
           {label} <span className="text-wi-ink-500">({countOf(answers.answered, "person", "people")})</span>
         </span>
