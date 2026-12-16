@@ -4,10 +4,14 @@ import { OPTION_LABEL } from "@/components/sample/utils/sample-copy";
 import { AdminStatsBars, type IStatsBar } from "./AdminStatsBars";
 import { AdminStatsCard, AdminStatsEmpty } from "./AdminStatsCard";
 import { AdminStatsSplit } from "./AdminStatsSplit";
+import { AdminStatsWritten } from "./AdminStatsWritten";
 import { countOf, formatAverage, percentOf, shareOf } from "./utils/stats-format";
 
 const STARS = [5, 4, 3, 2, 1];
 const NO_FORMS = "No forms yet.";
+/** Clubs shown as bars; the rest wait in the closed list of every answer. */
+const TOP_CLUBS = 8;
+const OTHER_LABEL = "What they wrote under Other";
 
 function label(labels: Record<string, string>, key: string): string {
   return labels[key] ?? key;
@@ -37,7 +41,7 @@ interface AdminStatsSectionsProps {
 
 /** What people answered on the form, then what happened after their box arrived. Shared by one batch and all batches. */
 export function AdminStatsSections({ stats }: AdminStatsSectionsProps) {
-  const { funnel, ratings, hopedFelt } = stats;
+  const { funnel, ratings, hopedFelt, written } = stats;
   // City names label themselves; only the summed row needs words.
   const cities = { [OTHER_CITIES]: "Other cities" };
   const averages = [
@@ -52,6 +56,7 @@ export function AdminStatsSections({ stats }: AdminStatsSectionsProps) {
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <AdminStatsCard title="How they train" note={`Pick all that apply. ${stats.training.answered} answered.`}>
           <Answers answers={stats.training} labels={OPTION_LABEL.trainingType} />
+          <AdminStatsWritten answers={written.training} label={OTHER_LABEL} />
         </AdminStatsCard>
         <AdminStatsCard title="How much they train">
           {stats.sessionsPerWeek.answered === 0 ? <AdminStatsEmpty>{NO_FORMS}</AdminStatsEmpty> : (
@@ -65,12 +70,22 @@ export function AdminStatsSections({ stats }: AdminStatsSectionsProps) {
           <Answers answers={stats.cities} labels={cities} />
         </AdminStatsCard>
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <AdminStatsCard title="Why they want to try it" note={`Pick all that apply. ${stats.why.answered} answered.`}>
           <Answers answers={stats.why} labels={OPTION_LABEL.whyReason} />
+          <AdminStatsWritten answers={written.why} label={OTHER_LABEL} />
         </AdminStatsCard>
         <AdminStatsCard title="How they heard about us" note={`Pick one. ${stats.heardFrom.answered} answered.`}>
           <Answers answers={stats.heardFrom} labels={OPTION_LABEL.heardFrom} />
+          <AdminStatsWritten answers={written.heardFrom} label={OTHER_LABEL} />
+        </AdminStatsCard>
+        <AdminStatsCard title="Their club, crew or community" note={`Optional. ${written.clubs.answered} answered.`} className="md:col-span-2 xl:col-span-1">
+          {written.clubs.answered === 0 ? <AdminStatsEmpty>No answers yet.</AdminStatsEmpty> : (
+            <>
+              <AdminStatsBars rows={written.clubs.groups.slice(0, TOP_CLUBS).map((group) => ({ label: group.text, primary: String(group.count), secondary: percentOf(group.count, written.clubs.answered), fills: [{ share: shareOf(group.count, written.clubs.answered), tone: "ink" }] }))} />
+              {written.clubs.groups.length > TOP_CLUBS && <AdminStatsWritten answers={written.clubs} label="Every answer" />}
+            </>
+          )}
         </AdminStatsCard>
       </div>
 
@@ -91,6 +106,8 @@ export function AdminStatsSections({ stats }: AdminStatsSectionsProps) {
                   fills: [{ share: shareOf(hoped, hopedFelt.hopedAnswered), tone: "soft" }, { share: shareOf(felt, hopedFelt.feltAnswered), tone: "ink" }],
                 }))}
               />
+              <AdminStatsWritten answers={written.hopes} label="What they hoped for under Other" />
+              <AdminStatsWritten answers={written.felt} label="What they felt under Other" />
             </>
           )}
         </AdminStatsCard>
