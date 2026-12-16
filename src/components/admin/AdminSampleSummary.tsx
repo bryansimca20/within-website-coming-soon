@@ -28,7 +28,7 @@ export function AdminSampleSummary({ batch, summary }: AdminSampleSummaryProps) 
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="flex flex-col gap-3">
           <h1 className="m-0 text-h1 font-medium tracking-[-0.02em] text-wi-black">{batch.label}</h1>
-          <AdminBatchSettings id={batch.id} label={batch.label} capacity={batch.capacity} phase={batch.phase} paymentMethod={batch.paymentMethod} requests={Object.values(summary).reduce((total, count) => total + count, 0)} />
+          <AdminBatchSettings id={batch.id} label={batch.label} capacity={batch.capacity} phase={batch.phase} paymentMethod={batch.paymentMethod} paymentWindowMinutes={batch.paymentWindowMinutes} requests={Object.values(summary).reduce((total, count) => total + count, 0)} />
         </div>
         <div className="flex w-full max-w-64 flex-col gap-2">
           <p className="m-0 text-sm text-wi-ink-500">
