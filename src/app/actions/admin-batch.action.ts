@@ -35,6 +35,19 @@ export async function saveBatchCapacityAction(_previous: BatchSettingsState, for
   return { saved: true };
 }
 
+/** Changes how long a batch's new requests hold a box unpaid. Existing holds keep their expiry; a closed batch is refused. */
+export async function saveBatchHoldAction(_previous: BatchSettingsState, formData: FormData): Promise<BatchSettingsState> {
+  await requireAdmin();
+  const batchId = String(formData.get("batchId") ?? "");
+  const result = await SampleBatchService.setPaymentWindow(db, batchId, Number(formData.get("minutes")));
+  if (!result.ok) {
+    return { error: result.message };
+  }
+  revalidatePath("/admin", "layout");
+
+  return { saved: true };
+}
+
 /** Changes what /sample shows for a batch, after the founder confirmed it. Opening is refused while another batch is open. */
 export async function setBatchPhaseAction(batchId: string, phaseValue: string): Promise<BatchPhaseResult> {
   await requireAdmin();

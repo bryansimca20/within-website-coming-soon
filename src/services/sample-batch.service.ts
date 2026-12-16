@@ -51,9 +51,9 @@ const UNPAID_LIVE_STATUSES: SampleRequestStatus[] = ["pending_payment", "awaitin
 
 const MIN_CAPACITY = 1;
 const MAX_CAPACITY = 10_000;
-/** How long a new request may hold a box unpaid, in minutes. */
-export const MIN_PAYMENT_WINDOW_MINUTES = 15;
-export const MAX_PAYMENT_WINDOW_MINUTES = 1440;
+/** How long a new request may hold a box unpaid, in minutes. `AdminBatchSettings` repeats the range on its input. */
+const MIN_PAYMENT_WINDOW_MINUTES = 15;
+const MAX_PAYMENT_WINDOW_MINUTES = 1440;
 const UNIQUE_VIOLATION = "23505";
 
 /** Batch numbers come from ids: `b02` is 2, `b100` is 100. */
