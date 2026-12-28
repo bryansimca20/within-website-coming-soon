@@ -90,8 +90,14 @@ export interface IPrelaunchCustomer {
   isSubscribed: boolean;
 }
 
-/** The whole pre-launch list, or why it could not be read. `access` needs a founder in Shopify; `unavailable` may pass. */
-export type PrelaunchListResult = { ok: true; customers: IPrelaunchCustomer[] } | { ok: false; reason: "access" | "unavailable" };
+/**
+ * Why the list could not be read. `setup`: this deployment has no Shopify keys. `credentials`: Shopify rejects them.
+ * `access`: the app may not see customers. `refused`: any other error answer. `unavailable`: no answer, which may pass.
+ */
+export type PrelaunchListFailure = "setup" | "credentials" | "access" | "refused" | "unavailable";
+
+/** The whole pre-launch list, or why it could not be read. `code` is a status or error code for the founder, never Shopify's text. */
+export type PrelaunchListResult = { ok: true; customers: IPrelaunchCustomer[] } | { ok: false; reason: PrelaunchListFailure; code: string | null };
 
 interface IGraphqlError {
   message?: string;
@@ -99,7 +105,11 @@ interface IGraphqlError {
 }
 
 /** A GraphQL answer: data and errors can arrive together, since Shopify blanks single fields it won't share. */
-type AdminApiResult<TData> = { data: TData | null; errors: IGraphqlError[] };
+type AdminApiResult<TData> =
+  | { ok: true; data: TData | null; errors: IGraphqlError[] }
+  | { ok: false; reason: "credentials" | "access" | "refused" | "unavailable"; code: string | null };
+
+const SHOPIFY_KEYS = ["SHOPIFY_STORE_DOMAIN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"];
 
 interface ICustomerPage {
   customers: {
@@ -141,6 +151,14 @@ const UNSUBSCRIBE_MUTATION = `
 /** Shopify refusing the data itself, through a missing scope or missing customer data access. */
 function isAccessError(error: IGraphqlError): boolean {
   return error.extensions?.code === "ACCESS_DENIED" || /access denied|not approved/i.test(error.message ?? "");
+}
+
+/** What a list read's GraphQL errors mean for the founder. */
+export function classifyListErrors(errors: IGraphqlError[]): { reason: PrelaunchListFailure; code: string | null } {
+  const code = errors.find((error) => error.extensions?.code !== undefined)?.extensions?.code ?? null;
+  if (errors.some(isAccessError)) return { reason: "access", code };
+
+  return { reason: code === "THROTTLED" || code === "INTERNAL_SERVER_ERROR" ? "unavailable" : "refused", code };
 }
 
 /** Writes pre-launch signups into Shopify as customers; with email marketing consent only when they gave it. */
@@ -221,13 +239,13 @@ export class ShopifyCustomerService {
     return payload.access_token;
   }
 
-  /** One Admin API call. Null when it got no usable answer; logs every failure. `name` labels the log lines. */
-  private static async requestAdminApi<TData>(name: string, query: string, variables: Record<string, unknown>): Promise<AdminApiResult<TData> | null> {
+  /** One Admin API call. Logs every failure; `name` labels the log lines. */
+  private static async requestAdminApi<TData>(name: string, query: string, variables: Record<string, unknown>): Promise<AdminApiResult<TData>> {
     const storeDomain = requireEnv("SHOPIFY_STORE_DOMAIN");
     const accessToken = await ShopifyCustomerService.fetchAccessToken(storeDomain);
 
     if (accessToken === null) {
-      return null;
+      return { ok: false, reason: "credentials", code: null };
     }
 
     const response = await fetch(
@@ -246,7 +264,8 @@ export class ShopifyCustomerService {
 
     if (!response.ok) {
       console.error(`[shopify] ${name} HTTP failure`, response.status, await response.text());
-      return null;
+      const reason = response.status >= 500 || response.status === 429 ? "unavailable" : response.status === 401 || response.status === 403 ? "access" : "refused";
+      return { ok: false, reason, code: `HTTP ${response.status}` };
     }
 
     const payload: { data?: TData | null; errors?: unknown } = await response.json();
@@ -256,7 +275,7 @@ export class ShopifyCustomerService {
       console.error(`[shopify] ${name} GraphQL errors`, errors);
     }
 
-    return { data: payload.data ?? null, errors };
+    return { ok: true, data: payload.data ?? null, errors };
   }
 
   /**
@@ -264,20 +283,20 @@ export class ShopifyCustomerService {
    * partial list can never pass for the whole one.
    */
   static async listPrelaunchCustomers(): Promise<PrelaunchListResult> {
+    if (SHOPIFY_KEYS.some((key) => (process.env[key] ?? "") === "")) return { ok: false, reason: "setup", code: null };
+
     const customers: IPrelaunchCustomer[] = [];
     let after: string | null = null;
 
     try {
       do {
-        const result: AdminApiResult<ICustomerPage> | null = await ShopifyCustomerService.requestAdminApi<ICustomerPage>("customers", LIST_PRELAUNCH_QUERY, {
+        const result: AdminApiResult<ICustomerPage> = await ShopifyCustomerService.requestAdminApi<ICustomerPage>("customers", LIST_PRELAUNCH_QUERY, {
           first: CUSTOMER_PAGE_SIZE,
           after,
           query: `tag:${PRELAUNCH_TAG}`,
         });
-        if (result === null) return { ok: false, reason: "unavailable" };
-        if (result.errors.length > 0 || result.data === null) {
-          return { ok: false, reason: result.errors.some(isAccessError) ? "access" : "unavailable" };
-        }
+        if (!result.ok) return result;
+        if (result.errors.length > 0 || result.data === null) return { ok: false, ...classifyListErrors(result.errors) };
 
         const page: ICustomerPage["customers"] = result.data.customers;
         for (const node of page.nodes) {
@@ -291,12 +310,12 @@ export class ShopifyCustomerService {
             isSubscribed: node.defaultEmailAddress?.marketingState === "SUBSCRIBED",
           });
         }
-        if (page.pageInfo.hasNextPage && page.pageInfo.endCursor === null) return { ok: false, reason: "unavailable" };
+        if (page.pageInfo.hasNextPage && page.pageInfo.endCursor === null) return { ok: false, reason: "unavailable", code: null };
         after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
       } while (after !== null);
     } catch (error) {
       console.error("[shopify] customers read threw", error);
-      return { ok: false, reason: "unavailable" };
+      return { ok: false, reason: "unavailable", code: null };
     }
 
     return { ok: true, customers };
@@ -310,8 +329,8 @@ export class ShopifyCustomerService {
         UNSUBSCRIBE_MUTATION,
         { input: { customerId, emailMarketingConsent: { marketingState: "UNSUBSCRIBED" } } }
       );
-      const update = result?.data?.customerEmailMarketingConsentUpdate ?? null;
-      if (result === null || result.errors.length > 0 || update === null) return false;
+      const update = result.ok && result.errors.length === 0 ? (result.data?.customerEmailMarketingConsentUpdate ?? null) : null;
+      if (update === null) return false;
       if (update.userErrors.length > 0) {
         console.error("[shopify] unsubscribe userErrors", update.userErrors);
         return false;
@@ -334,7 +353,7 @@ export class ShopifyCustomerService {
       { input: ShopifyCustomerService.buildCustomerInput(subscriber) }
     );
 
-    if (result === null || result.errors.length > 0) {
+    if (!result.ok || result.errors.length > 0) {
       return SubscribeOutcome.Failed;
     }
 

@@ -8,17 +8,20 @@ import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-session";
 import { isLiveSite } from "@/lib/site";
 import { EarlyAccessService, selectMembers, sendBlocker, TEST_FIRST_NAME, TEST_UNSUBSCRIBE_TOKEN } from "@/services/early-access.service";
-import { ShopifyCustomerService } from "@/services/shopify-customer.service";
+import { type PrelaunchListFailure, ShopifyCustomerService } from "@/services/shopify-customer.service";
 
 export const dynamic = "force-dynamic";
 
 /** One send step waits out Resend's rate limit, so the page's actions get more than the default time. */
 export const maxDuration = 60;
 
-const LIST_ERROR = {
+const LIST_ERROR: Record<PrelaunchListFailure, string> = {
+  setup: "This deployment has no Shopify keys, so the waitlist can't be read here. They are set per environment in Vercel.",
+  credentials: "Shopify rejects this deployment's app keys. Compare them with the app in the Shopify Dev Dashboard, and check the app is still installed on the store.",
   access: "Shopify won't show this site the customer list. In the Shopify Dev Dashboard, give the app access to customers, names and emails included, release the version and update it on the store.",
+  refused: "Shopify answered with an error, so the waitlist can't be read. The details are in the logs.",
   unavailable: "Shopify didn't answer, so the waitlist can't be counted. Reload the page in a minute.",
-} as const;
+};
 
 /** The early access email: its details, a test send, the send to the waitlist, and a preview of exactly what goes out. */
 export default async function AdminEarlyAccessPage() {
@@ -41,7 +44,7 @@ export default async function AdminEarlyAccessPage() {
       {list.ok && audience !== null ? (
         <AdminEarlyAccessAudience progress={progress} leftOut={audience.leftOut} />
       ) : (
-        <p role="alert" className="m-0 rounded-[var(--wi-radius-card)] bg-wi-paper p-5 text-sm font-medium text-wi-error shadow-[var(--wi-shadow-card)]">{list.ok ? null : LIST_ERROR[list.reason]}</p>
+        <p role="alert" className="m-0 rounded-[var(--wi-radius-card)] bg-wi-paper p-5 text-sm font-medium text-wi-error shadow-[var(--wi-shadow-card)]">{list.ok ? null : `${LIST_ERROR[list.reason]}${list.code === null ? "" : ` (${list.code})`}`}</p>
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
