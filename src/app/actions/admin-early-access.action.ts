@@ -17,13 +17,12 @@ const PAGE = "/admin/early-access";
 const CHANGED_MESSAGE = "The email was changed in the meantime. Reload the page and check it again.";
 const NOT_LIVE_MESSAGE = "The waitlist can only be emailed from the live site.";
 
-/** Saves the shop address, password and who is included. */
+/** Saves the shop address and password. */
 export async function saveEarlyAccessAction(_previous: EarlyAccessSaveState, formData: FormData): Promise<EarlyAccessSaveState> {
   await requireAdmin();
   const parsed = parseEarlyAccessInput({
     shopUrl: readFormField(formData, "shopUrl"),
     shopPassword: readFormField(formData, "shopPassword"),
-    includeSamplers: formData.get("includeSamplers") === "on",
   });
   if (!parsed.ok) {
     return { error: parsed.message };
@@ -75,7 +74,7 @@ export async function startEarlyAccessSendAction(version: string, confirmedCount
   if (!list.ok) {
     return { ok: false, message: "Shopify didn't give us the waitlist. Nothing was sent. Try again in a minute." };
   }
-  const { members } = selectMembers(list.customers, settings.includeSamplers);
+  const { members } = selectMembers(list.customers);
   const { remaining } = await EarlyAccessService.progress(db, members, now);
   if (remaining !== confirmedCount) {
     return { ok: false, message: `The list changed: it's ${remaining} now, not ${confirmedCount}. Nothing was sent. Reload the page and confirm again.` };

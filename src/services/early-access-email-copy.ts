@@ -6,7 +6,7 @@ export const EARLY_ACCESS_EMAIL_COPY = {
   label: "EARLY ACCESS",
   place: "JAKARTA",
   footer: "You're getting this because you joined the WITHIN waitlist at getwithin.id. Reply to this email with any question and a person will answer.",
-  // Used instead when samplers are included: they agreed to launch emails with their request, not on the waitlist form.
+  // Used instead for samplers: they agreed to launch emails with their request, not on the waitlist form.
   samplerFooter: "You're getting this because you requested a WITHIN sample at getwithin.id. Reply to this email with any question and a person will answer.",
   unsubscribe: "Unsubscribe",
   // While the shop is open to the waitlist.

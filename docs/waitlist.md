@@ -36,7 +36,7 @@ They are `waitlist_settings.closes_at` and `waitlist_settings.opens_at`, one row
 - The page never scrolls, so laptop windows under 680px tall tighten their spacing while the countdown shows.
 - If the date cannot be read, the page and the action both count as "no dates": a late signup costs less than a lost one.
 - Admin refuses a date that has passed. Removing the closing date, or setting a later one, opens a closed waitlist again.
-- Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag that tells them apart.
+- The closing date does not stop samples: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after it, plus a `sampling-*` tag. Samplers are on the waitlist, so a subscribed one gets the early access email too ([early-access-email.md](early-access-email.md)).
 
 ## Signup path
 

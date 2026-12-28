@@ -2,14 +2,12 @@
 export interface IEarlyAccessInput {
   shopUrl: string;
   shopPassword: string;
-  includeSamplers: boolean;
 }
 
 /** Validated settings. The password may still be empty: sending checks for it, saving does not. */
 export interface IEarlyAccessSettings {
   shopUrl: string;
   shopPassword: string | null;
-  includeSamplers: boolean;
 }
 
 export type ParsedEarlyAccess = { ok: true; settings: IEarlyAccessSettings } | { ok: false; message: string };
@@ -42,5 +40,5 @@ export function parseEarlyAccessInput(input: IEarlyAccessInput): ParsedEarlyAcce
   const shopPassword = input.shopPassword.trim();
   if (shopPassword.length > MAX_PASSWORD_LENGTH) return { ok: false, message: "That password is too long for Shopify." };
 
-  return { ok: true, settings: { shopUrl, shopPassword: shopPassword === "" ? null : shopPassword, includeSamplers: input.includeSamplers } };
+  return { ok: true, settings: { shopUrl, shopPassword: shopPassword === "" ? null : shopPassword } };
 }
