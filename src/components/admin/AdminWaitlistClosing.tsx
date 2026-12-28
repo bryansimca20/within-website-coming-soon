@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { AdminConfirmDialog } from "./AdminConfirmDialog";
-import { AdminStatusPill } from "./AdminStatusPill";
 
 interface AdminWaitlistClosingProps {
   /** The stored date as a `datetime-local` value in Jakarta time; null while none is set. */
@@ -80,9 +79,7 @@ export function AdminWaitlistClosing({ closingValue, closingLabel, isClosed }: A
   return (
     <section aria-labelledby="waitlist-closing" className="flex max-w-2xl flex-col gap-5 rounded-[var(--wi-radius-card)] bg-wi-paper p-6 shadow-[var(--wi-shadow-card)]">
       <div className="flex flex-col gap-1.5">
-        <h2 id="waitlist-closing" className="m-0 flex items-center gap-2.5 text-h3 font-medium tracking-[-0.02em] text-wi-black">
-          Early access opens <AdminStatusPill status={isClosed ? "closed" : "open"} />
-        </h2>
+        <h2 id="waitlist-closing" className="m-0 text-h3 font-medium tracking-[-0.02em] text-wi-black">Early access opens</h2>
         <p className="m-0 text-sm text-wi-ink-500">
           {closingLabel === null ? "No date yet. The waitlist stays open, and the homepage shows no countdown." : <><span className="font-medium text-wi-black">{closingLabel}</span>. {isClosed ? "The waitlist closed at that moment." : "The waitlist closes at that moment."}</>}
         </p>
