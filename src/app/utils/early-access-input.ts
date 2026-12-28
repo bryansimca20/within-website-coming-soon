@@ -1,19 +1,14 @@
-import { parseJakartaInputValue } from "./waitlist-window";
-
 /** Raw, untrusted values from the early access form. */
 export interface IEarlyAccessInput {
   shopUrl: string;
   shopPassword: string;
-  /** What a datetime-local input sends: "2027-02-05T10:00", read as Jakarta time. Empty clears it. */
-  opensAt: string;
   includeSamplers: boolean;
 }
 
-/** Validated settings. Password and opening may still be empty: sending checks for them, saving does not. */
+/** Validated settings. The password may still be empty: sending checks for it, saving does not. */
 export interface IEarlyAccessSettings {
   shopUrl: string;
   shopPassword: string | null;
-  opensAt: Date | null;
   includeSamplers: boolean;
 }
 
@@ -47,8 +42,5 @@ export function parseEarlyAccessInput(input: IEarlyAccessInput): ParsedEarlyAcce
   const shopPassword = input.shopPassword.trim();
   if (shopPassword.length > MAX_PASSWORD_LENGTH) return { ok: false, message: "That password is too long for Shopify." };
 
-  const opensAt = input.opensAt === "" ? null : parseJakartaInputValue(input.opensAt);
-  if (input.opensAt !== "" && opensAt === null) return { ok: false, message: "Pick a real opening date and time." };
-
-  return { ok: true, settings: { shopUrl, shopPassword: shopPassword === "" ? null : shopPassword, opensAt, includeSamplers: input.includeSamplers } };
+  return { ok: true, settings: { shopUrl, shopPassword: shopPassword === "" ? null : shopPassword, includeSamplers: input.includeSamplers } };
 }

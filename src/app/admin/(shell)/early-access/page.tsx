@@ -1,4 +1,4 @@
-import { formatClosingLong, toJakartaInputValue } from "@/app/utils/waitlist-window";
+import { formatClosingLong } from "@/app/utils/waitlist-window";
 import { AdminEarlyAccessAudience } from "@/components/admin/AdminEarlyAccessAudience";
 import { AdminEarlyAccessDetails } from "@/components/admin/AdminEarlyAccessDetails";
 import { AdminEarlyAccessSend } from "@/components/admin/AdminEarlyAccessSend";
@@ -7,7 +7,7 @@ import { formatJakarta } from "@/components/sample/utils/jakarta-date";
 import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-session";
 import { isLiveSite } from "@/lib/site";
-import { EarlyAccessService, selectMembers, sendBlocker, TEST_FIRST_NAME, TEST_UNSUBSCRIBE_TOKEN } from "@/services/early-access.service";
+import { contentVersion, EarlyAccessService, selectMembers, sendBlocker, TEST_FIRST_NAME, TEST_UNSUBSCRIBE_TOKEN, testBlocker } from "@/services/early-access.service";
 import { type PrelaunchListFailure, ShopifyCustomerService } from "@/services/shopify-customer.service";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export default async function AdminEarlyAccessPage() {
   const progress = await EarlyAccessService.progress(db, audience?.members ?? [], now);
   const preview = EarlyAccessService.render(settings, { firstName: TEST_FIRST_NAME, isSampler: false, token: TEST_UNSUBSCRIBE_TOKEN }, now);
   const blocker = !list.ok ? "The waitlist has to load first." : (sendBlocker(settings, now) ?? (isLiveSite() ? null : "This is a preview. The waitlist can only be emailed from the live site."));
-  const version = settings.updatedAt.toISOString();
+  const version = contentVersion(settings);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
@@ -52,10 +52,10 @@ export default async function AdminEarlyAccessPage() {
           <AdminEarlyAccessDetails
             shopUrl={settings.shopUrl}
             shopPassword={settings.shopPassword ?? ""}
-            opensAt={settings.opensAt === null ? "" : toJakartaInputValue(settings.opensAt)}
+            opens={settings.opensAt === null ? null : formatClosingLong(settings.opensAt)}
             includeSamplers={settings.includeSamplers}
           />
-          <AdminEarlyAccessTest lastTest={settings.testedAt === null ? null : `This version was tested on ${formatJakarta(settings.testedAt)}, at ${settings.testedTo ?? "an unknown address"}.`} />
+          <AdminEarlyAccessTest lastTest={settings.testedAt === null || testBlocker(settings, now) !== null ? null : `This version was tested on ${formatJakarta(settings.testedAt)}, at ${settings.testedTo ?? "an unknown address"}.`} />
           <AdminEarlyAccessSend
             version={version}
             remaining={progress.remaining}

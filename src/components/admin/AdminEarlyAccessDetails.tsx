@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { saveEarlyAccessAction } from "@/app/actions/admin-early-access.action";
@@ -11,17 +12,17 @@ import { Label } from "@/components/ui/label";
 interface AdminEarlyAccessDetailsProps {
   shopUrl: string;
   shopPassword: string;
-  /** A datetime-local value in Jakarta time, or empty. */
-  opensAt: string;
   includeSamplers: boolean;
+  /** The early access date in words, or null while none is set. Shown only: it's changed on the Waitlist page. */
+  opens: string | null;
 }
 
-/** What the email says about getting in: shop address, password and opening time, plus whether samplers get it too. */
-export function AdminEarlyAccessDetails(props: AdminEarlyAccessDetailsProps) {
+/** What the email says about getting in: shop address, password and opening date, plus whether samplers get it too. */
+export function AdminEarlyAccessDetails({ opens, ...saved }: AdminEarlyAccessDetailsProps) {
   // Held here, not in the form, so a refused save keeps what was typed.
-  const [values, setValues] = useState(props);
+  const [values, setValues] = useState(saved);
   const [state, action, isPending] = useActionState(saveEarlyAccessAction, null);
-  const isChanged = Object.entries(props).some(([key, value]) => values[key as keyof AdminEarlyAccessDetailsProps] !== value);
+  const isChanged = Object.entries(saved).some(([key, value]) => values[key as keyof typeof saved] !== value);
 
   return (
     <AdminStatsCard title="1. Details" note="What the email tells people. Changing any of the first three means testing again.">
@@ -37,9 +38,9 @@ export function AdminEarlyAccessDetails(props: AdminEarlyAccessDetailsProps) {
             <p id="early-shop-password-help" className="m-0 text-xs leading-[18px] text-wi-ink-500">The same one as in Shopify, under Online Store, Preferences.</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="early-opens-at">Opens at, Jakarta time</Label>
-            <Input id="early-opens-at" name="opensAt" type="datetime-local" value={values.opensAt} onChange={(event) => setValues({ ...values, opensAt: event.target.value })} aria-describedby="early-opens-at-help" />
-            <p id="early-opens-at-help" className="m-0 text-xs leading-[18px] text-wi-ink-500">Once this has passed, the email says the shop is open.</p>
+            <p className="m-0 text-sm leading-none font-medium">Opens at</p>
+            <p className="m-0 flex min-h-9 items-center text-sm text-wi-black">{opens ?? "No date yet"}</p>
+            <p className="m-0 text-xs leading-[18px] text-wi-ink-500">The moment the waitlist closes. <Link href="/admin/waitlist" className="text-wi-black underline underline-offset-2">{opens === null ? "Set it" : "Change it"} on the Waitlist page</Link>.</p>
           </div>
         </div>
         <Label htmlFor="early-samplers" className="items-start leading-5 font-normal text-wi-ink-700">

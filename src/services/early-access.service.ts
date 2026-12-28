@@ -13,6 +13,12 @@ import { SITE_URL } from "@/lib/site";
 import { renderEarlyAccessEmail } from "./early-access-email";
 import type { EmailOutcome, IEmailMessage } from "./email.service";
 import { type IPrelaunchCustomer, SAMPLING_TAG_PREFIX } from "./shopify-customer.service";
+import { WaitlistSettingsService } from "./waitlist-settings.service";
+
+/** Everything the email says: the saved details, and the opening date, which is the moment the waitlist closes. */
+export interface IEarlyAccessContent extends EarlyAccessEmail {
+  opensAt: Date | null;
+}
 
 /** One person who should get the email. */
 export interface IEarlyAccessMember {
@@ -81,46 +87,58 @@ export function selectMembers(customers: IPrelaunchCustomer[], includeSamplers: 
   return { members: [...members.values()], leftOut };
 }
 
+/** Identifies exactly what a founder is looking at. It changes with every save and with the opening date. */
+export function contentVersion(content: IEarlyAccessContent): string {
+  return `${content.updatedAt.toISOString()}/${content.opensAt?.toISOString() ?? "no-date"}`;
+}
+
 /** What still has to happen before the waitlist can get the email, in the order a founder does it. Null when ready. */
-export function sendBlocker(settings: EarlyAccessEmail, now: Date): string | null {
+export function sendBlocker(settings: IEarlyAccessContent, now: Date): string | null {
   if (settings.shopPassword === null) return "Add the shop password first.";
-  if (settings.opensAt === null) return "Add the opening date first.";
+  if (settings.opensAt === null) return "Set the early access date first, on the Waitlist page.";
+
+  return testBlocker(settings, now);
+}
+
+/** Why the last test no longer covers what would go out now. Null when it does. */
+export function testBlocker(settings: IEarlyAccessContent, now: Date): string | null {
   if (settings.testedAt === null) return "Send yourself a test of this version first.";
+  if (settings.testedOpensAt?.getTime() !== settings.opensAt?.getTime()) return "The early access date changed after your test. Send yourself a new test first.";
   // Once the shop opens the email says so instead of naming the date, which nobody has seen in a test yet.
-  if (settings.opensAt <= now && settings.testedAt < settings.opensAt) return "The opening time has passed, so the wording changed. Send yourself a new test first.";
+  if (settings.opensAt !== null && settings.opensAt <= now && settings.testedAt < settings.opensAt) return "The opening time has passed, so the wording changed. Send yourself a new test first.";
 
   return null;
 }
 
 /** The early access email: its settings, who has had it, and the send itself. */
 export class EarlyAccessService {
-  /** The saved settings, or the starting ones before the first save. */
-  static async settings(db: SampleDatabase): Promise<EarlyAccessEmail> {
-    const [row] = await db.select().from(earlyAccessEmail).where(eq(earlyAccessEmail.id, SETTINGS_ID));
+  /** The saved settings, or the starting ones before the first save, with the opening date from the Waitlist page. */
+  static async settings(db: SampleDatabase): Promise<IEarlyAccessContent> {
+    const [[row], opensAt] = await Promise.all([db.select().from(earlyAccessEmail).where(eq(earlyAccessEmail.id, SETTINGS_ID)), WaitlistSettingsService.closesAt(db)]);
+    const saved = row ?? { id: SETTINGS_ID, shopUrl: DEFAULT_SHOP_URL, shopPassword: null, includeSamplers: false, testedAt: null, testedOpensAt: null, testedTo: null, updatedAt: new Date(0) };
 
-    return row ?? { id: SETTINGS_ID, shopUrl: DEFAULT_SHOP_URL, shopPassword: null, opensAt: null, includeSamplers: false, testedAt: null, testedTo: null, updatedAt: new Date(0) };
+    return { ...saved, opensAt };
   }
 
   /** Saves the settings. A change to what the email says clears the test, so the new version has to be tested. */
   static async saveSettings(db: SampleDatabase, next: IEarlyAccessSettings, now: Date): Promise<void> {
     const current = await EarlyAccessService.settings(db);
-    const isSameEmail =
-      current.shopUrl === next.shopUrl && current.shopPassword === next.shopPassword && current.opensAt?.getTime() === next.opensAt?.getTime();
-    const values = { ...next, testedAt: isSameEmail ? current.testedAt : null, testedTo: isSameEmail ? current.testedTo : null, updatedAt: now };
+    const isSameEmail = current.shopUrl === next.shopUrl && current.shopPassword === next.shopPassword;
+    const values = { ...next, updatedAt: now, ...(isSameEmail ? {} : { testedAt: null, testedOpensAt: null, testedTo: null }) };
 
     await db.insert(earlyAccessEmail).values({ id: SETTINGS_ID, ...values }).onConflictDoUpdate({ target: earlyAccessEmail.id, set: values });
   }
 
   /** Records a delivered test, unless the settings changed while it was on its way. */
-  static async markTested(db: SampleDatabase, tested: EarlyAccessEmail, email: string, now: Date): Promise<void> {
+  static async markTested(db: SampleDatabase, tested: IEarlyAccessContent, email: string, now: Date): Promise<void> {
     await db
       .update(earlyAccessEmail)
-      .set({ testedAt: now, testedTo: email })
+      .set({ testedAt: now, testedOpensAt: tested.opensAt, testedTo: email })
       .where(and(eq(earlyAccessEmail.id, SETTINGS_ID), eq(earlyAccessEmail.updatedAt, tested.updatedAt)));
   }
 
   /** The email as one person would get it. */
-  static render(settings: EarlyAccessEmail, person: { firstName: string | null; isSampler: boolean; token: string }, now: Date) {
+  static render(settings: IEarlyAccessContent, person: { firstName: string | null; isSampler: boolean; token: string }, now: Date) {
     return renderEarlyAccessEmail({
       firstName: person.firstName,
       isSampler: person.isSampler,
@@ -133,7 +151,7 @@ export class EarlyAccessService {
   }
 
   /** The complete message for one address, with the headers that give mail apps their own unsubscribe button. */
-  static buildMessage(settings: EarlyAccessEmail, person: { email: string; firstName: string | null; isSampler: boolean; token: string }, now: Date): IEmailMessage {
+  static buildMessage(settings: IEarlyAccessContent, person: { email: string; firstName: string | null; isSampler: boolean; token: string }, now: Date): IEmailMessage {
     return {
       to: person.email,
       ...EarlyAccessService.render(settings, person, now),
@@ -267,7 +285,7 @@ export class EarlyAccessService {
   }
 
   /** Sends to the next people in line and reports how far it got. The admin page calls it until nobody is left. */
-  static async sendStep(db: SampleDatabase, settings: EarlyAccessEmail, deliver: DeliverEmail, now: Date, intervalMs: number = GROUP_INTERVAL_MS): Promise<{ sent: number; waiting: number; stopped: string | null }> {
+  static async sendStep(db: SampleDatabase, settings: IEarlyAccessContent, deliver: DeliverEmail, now: Date, intervalMs: number = GROUP_INTERVAL_MS): Promise<{ sent: number; waiting: number; stopped: string | null }> {
     const people = await EarlyAccessService.claim(db, now);
     let sent = 0;
     let stopped: string | null = null;

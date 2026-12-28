@@ -277,11 +277,12 @@ export const earlyAccessEmail = pgTable("early_access_email", {
   shopUrl: text("shop_url").notNull(),
   /** The Shopify store password every member gets. Null until a founder sets it. */
   shopPassword: text("shop_password"),
-  opensAt: timestamptz("opens_at"),
   /** Whether people who only came through a sample request get it too. */
   includeSamplers: boolean("include_samplers").notNull().default(false),
   // Set by a test send of exactly this content and cleared by any edit to it, so an untested email never goes out.
   testedAt: timestamptz("tested_at"),
+  /** The opening date that test named. The date itself is `waitlistSettings.closesAt`, so moving it there undoes the test. */
+  testedOpensAt: timestamptz("tested_opens_at"),
   testedTo: text("tested_to"),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 });

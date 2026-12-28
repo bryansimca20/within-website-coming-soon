@@ -9,7 +9,7 @@ import { normalizeEmail } from "@/app/utils/subscriber-input";
 import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-session";
 import { isLiveSite } from "@/lib/site";
-import { EarlyAccessService, selectMembers, sendBlocker, TEST_FIRST_NAME, TEST_UNSUBSCRIBE_TOKEN } from "@/services/early-access.service";
+import { contentVersion, EarlyAccessService, selectMembers, sendBlocker, TEST_FIRST_NAME, TEST_UNSUBSCRIBE_TOKEN } from "@/services/early-access.service";
 import { EmailService } from "@/services/email.service";
 import { ShopifyCustomerService } from "@/services/shopify-customer.service";
 
@@ -17,13 +17,12 @@ const PAGE = "/admin/early-access";
 const CHANGED_MESSAGE = "The email was changed in the meantime. Reload the page and check it again.";
 const NOT_LIVE_MESSAGE = "The waitlist can only be emailed from the live site.";
 
-/** Saves the shop address, password, opening time and who is included. */
+/** Saves the shop address, password and who is included. */
 export async function saveEarlyAccessAction(_previous: EarlyAccessSaveState, formData: FormData): Promise<EarlyAccessSaveState> {
   await requireAdmin();
   const parsed = parseEarlyAccessInput({
     shopUrl: readFormField(formData, "shopUrl"),
     shopPassword: readFormField(formData, "shopPassword"),
-    opensAt: readFormField(formData, "opensAt"),
     includeSamplers: formData.get("includeSamplers") === "on",
   });
   if (!parsed.ok) {
@@ -65,7 +64,7 @@ export async function startEarlyAccessSendAction(version: string, confirmedCount
   }
   const now = new Date();
   const settings = await EarlyAccessService.settings(db);
-  if (settings.updatedAt.toISOString() !== version) {
+  if (contentVersion(settings) !== version) {
     return { ok: false, message: CHANGED_MESSAGE };
   }
   const blocker = sendBlocker(settings, now);
@@ -91,7 +90,7 @@ export async function sendEarlyAccessStepAction(version: string): Promise<EarlyA
   await requireAdmin();
   const now = new Date();
   const settings = await EarlyAccessService.settings(db);
-  const refusal = !isLiveSite() ? NOT_LIVE_MESSAGE : settings.updatedAt.toISOString() !== version ? CHANGED_MESSAGE : sendBlocker(settings, now);
+  const refusal = !isLiveSite() ? NOT_LIVE_MESSAGE : contentVersion(settings) !== version ? CHANGED_MESSAGE : sendBlocker(settings, now);
   if (refusal !== null) {
     return { sent: 0, remaining: 0, stopped: refusal };
   }

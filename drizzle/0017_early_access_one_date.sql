@@ -1,0 +1,1 @@
+ALTER TABLE "early_access_email" RENAME COLUMN "opens_at" TO "tested_opens_at";

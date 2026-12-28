@@ -2,21 +2,21 @@ import { describe, expect, test } from "vitest";
 
 import { normalizeShopUrl, parseEarlyAccessInput } from "./early-access-input";
 
-const INPUT = { shopUrl: "shop.getwithin.id", shopPassword: " EXAMPLE ", opensAt: "2030-02-01T10:00", includeSamplers: false };
+const INPUT = { shopUrl: "shop.getwithin.id", shopPassword: " EXAMPLE ", includeSamplers: false };
 
 describe("parseEarlyAccessInput", () => {
-  test("reads the opening as Jakarta time, trims the password and adds https", () => {
+  test("trims the password and adds https", () => {
     expect(parseEarlyAccessInput(INPUT)).toEqual({
       ok: true,
-      settings: { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE", opensAt: new Date("2030-02-01T03:00:00Z"), includeSamplers: false },
+      settings: { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE", includeSamplers: false },
     });
   });
 
-  test("the password and date may wait", () => {
-    expect(parseEarlyAccessInput({ ...INPUT, shopPassword: "", opensAt: "" })).toMatchObject({ ok: true, settings: { shopPassword: null, opensAt: null } });
+  test("the password may wait", () => {
+    expect(parseEarlyAccessInput({ ...INPUT, shopPassword: "" })).toMatchObject({ ok: true, settings: { shopPassword: null } });
   });
 
-  test.each([{ shopUrl: "" }, { shopPassword: "x".repeat(101) }, { opensAt: "2030-02-31T10:00" }, { opensAt: "soon" }])("refuses %o", (change) => {
+  test.each([{ shopUrl: "" }, { shopPassword: "x".repeat(101) }])("refuses %o", (change) => {
     expect(parseEarlyAccessInput({ ...INPUT, ...change }).ok).toBe(false);
   });
 });

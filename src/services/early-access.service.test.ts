@@ -2,16 +2,17 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import type { SampleDatabase } from "@/db/database";
-import { type EarlyAccessEmail, earlyAccessRecipients } from "@/db/schema";
+import { earlyAccessRecipients } from "@/db/schema";
 
 import { makeTestDb } from "../../test/sample-db";
-import { EarlyAccessService, type IEarlyAccessMember, selectMembers, sendBlocker } from "./early-access.service";
+import { contentVersion, EarlyAccessService, type IEarlyAccessContent, type IEarlyAccessMember, selectMembers, sendBlocker } from "./early-access.service";
 import type { EmailOutcome, IEmailMessage } from "./email.service";
 import type { IPrelaunchCustomer } from "./shopify-customer.service";
+import { WaitlistSettingsService } from "./waitlist-settings.service";
 
 const NOW = new Date("2030-02-01T03:00:00Z");
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
-const SETTINGS = { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE", opensAt: NOW, includeSamplers: false };
+const SETTINGS = { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE", includeSamplers: false };
 
 const customer = (email: string | null, change: Partial<IPrelaunchCustomer> = {}): IPrelaunchCustomer => ({ id: `gid://${email}`, firstName: "Fanny", email, tags: ["prelaunch"], isSubscribed: true, ...change });
 const crowd = (size: number): IEarlyAccessMember[] =>
@@ -19,7 +20,7 @@ const crowd = (size: number): IEarlyAccessMember[] =>
 
 let db: SampleDatabase;
 let close: () => Promise<void>;
-let settings: EarlyAccessEmail;
+let settings: IEarlyAccessContent;
 let outbox: IEmailMessage[];
 
 /** Resend's stand-in: keeps what it accepted, honours keys, and answers as told for some addresses. */
@@ -41,6 +42,7 @@ beforeEach(async () => {
   db = made.db;
   close = () => made.pg.close();
   outbox = [];
+  await WaitlistSettingsService.setClosesAt(db, NOW, later(-60));
   await EarlyAccessService.saveSettings(db, SETTINGS, NOW);
   settings = await EarlyAccessService.settings(db);
 });
@@ -80,6 +82,19 @@ describe("settings", () => {
     expect(sendBlocker(await EarlyAccessService.settings(db), later(2))).toMatch(/test/);
   });
 
+  test("moving the opening date on the Waitlist page asks for a new test and stops a page that shows the old one", async () => {
+    await EarlyAccessService.markTested(db, settings, "bryan@example.com", NOW);
+    const before = await EarlyAccessService.settings(db);
+    await WaitlistSettingsService.setClosesAt(db, later(60), NOW);
+    const after = await EarlyAccessService.settings(db);
+
+    expect(after.opensAt).toEqual(later(60));
+    expect(contentVersion(after)).not.toBe(contentVersion(before));
+    expect(sendBlocker(after, later(1))).toMatch(/date changed/);
+    await EarlyAccessService.markTested(db, after, "bryan@example.com", later(1));
+    expect(sendBlocker(await EarlyAccessService.settings(db), later(1))).toBeNull();
+  });
+
   test("a test that was on its way while the email changed does not count", async () => {
     await EarlyAccessService.saveSettings(db, { ...SETTINGS, shopPassword: "OTHER" }, later(1));
     await EarlyAccessService.markTested(db, settings, "bryan@example.com", later(2));
@@ -90,7 +105,7 @@ describe("settings", () => {
   test("password, date and a test of the wording that goes out all come first", () => {
     expect(sendBlocker({ ...settings, shopPassword: null }, NOW)).toMatch(/password/);
     expect(sendBlocker({ ...settings, opensAt: null }, NOW)).toMatch(/date/);
-    const testedBeforeOpening = { ...settings, opensAt: later(60), testedAt: NOW };
+    const testedBeforeOpening = { ...settings, opensAt: later(60), testedAt: NOW, testedOpensAt: later(60) };
     expect(sendBlocker(testedBeforeOpening, later(30))).toBeNull();
     expect(sendBlocker(testedBeforeOpening, later(61))).toMatch(/wording changed/);
   });

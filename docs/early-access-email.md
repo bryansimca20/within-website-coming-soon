@@ -4,9 +4,9 @@ One email that tells the waitlist how to get into the shop, sent from `/admin/ea
 
 ## The page
 
-1. **Details:** shop address, shop password, opening time (Jakarta), and whether people who only requested a sample are included. Stored in `early_access_email`, one row. The password is never in the code.
-2. **Test:** sends the saved version to one typed address, with `[Test]` in the subject and a link to `/unsubscribe/test`, which changes nothing. The waitlist can't be emailed until this version has been tested; changing the address, password or time clears the test. So does the opening time passing, because the wording changes from "opens soon" to "is open".
-3. **Send:** the button names how many people will get it, and the count has to be typed to confirm. The server reads Shopify again and refuses if the count or the email changed.
+1. **Details:** shop address, shop password, and whether people who only requested a sample are included. Stored in `early_access_email`, one row. The password is never in the code. The opening date is shown but not set here: early access opens the moment the waitlist closes, so it is `waitlist_settings.closes_at`, set at `/admin/waitlist` ([waitlist.md](waitlist.md)).
+2. **Test:** sends the saved version to one typed address, with `[Test]` in the subject and a link to `/unsubscribe/test`, which changes nothing. The waitlist can't be emailed until this version has been tested; changing the address or password clears the test, and so does moving the opening date (`tested_opens_at` holds the date the test named). So does the opening time passing, because the wording changes from "opens soon" to "is open".
+3. **Send:** the button names how many people will get it, and the count has to be typed to confirm. The server reads Shopify again and refuses if the count, the email or the opening date changed. Moving the date does not reach people who already got the email.
 
 The words are in `early-access-email-copy.ts`. The layout is the sampler emails' (`email-note.ts`).
 
