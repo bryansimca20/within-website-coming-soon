@@ -10,7 +10,7 @@ The page revalidates at most every 60 seconds (`revalidate = 60` in `app/page.ts
 - The floating sachet is a CSS keyframe (`animate-sachet-float`), off under reduced motion. It is the design's one sanctioned loop.
 - The opening plays once, in CSS only so it starts at first paint rather than after hydration: the dotted ring fills clockwise from the bottom-right tile (an SVG mask whose `stroke-dashoffset` transitions from `@starting-style`), each tile lands as the fill passes it, and the headline, subline and button rise 8px over 300ms in a 50ms stagger (`tw-animate-css` `animate-in`). The sachet only rises, never fades: it is the phone's LCP element, and an opacity fade delays LCP. All of it is off under reduced motion.
 - Hover speaks one language, the ink stamp the joined button uses: a tile floods ink from the left, and the orange button draws an ink rule along its bottom edge. The ink "Claim your samples" link under it nudges its arrow right. The button's hidden layers carry `visibility` timed to their fades, so its accessible name always matches the words on screen.
-- Under the orange button, an ink "Claim your samples" link goes to `/sample`, shown only while a batch takes requests (`pageState` is `open`). It is ink so the orange stays the waitlist's alone (DESIGN.md: one accent per view).
+- Under the orange button, an ink "Claim your samples" link goes to `/sample`, shown only while a batch takes requests (`pageState` is `open`) and early access has no date yet. It never shows next to the countdown (founder decision, 2026-12-28), and stays off after the date passes; `/sample` stays reachable by its own address. It is ink so the orange stays the waitlist's alone (DESIGN.md: one accent per view).
 - A skip link ("Skip to the waitlist button") is the first tab stop and lands on the button (`#join`). The header sits outside `<main>`.
 - Icons are the hand-drawn SVGs in `components/waitlist/svg/`.
 - Every string, layout and feature lives in `components/waitlist/utils/waitlist-copy.ts`.
@@ -30,7 +30,8 @@ One date rules both sides: early access opens and the waitlist closes at the sam
 | Passed | `WaitlistClosedNotice` and an Instagram link replace the offer and the orange button. `/sample` swaps its waitlist button for the same link. `subscribeAction` refuses with "The waitlist closed on ..." |
 
 - `/` is cached, so the countdown is empty in the HTML and `useWaitlistClosed` compares the date with the visitor's clock: an open tab closes within a second of the date. `subscribeAction` checks the server's clock, which decides.
-- Phones under 780px tall show the countdown without the sentence above it; under 600px the product line goes too.
+- Phones under 720px tall show the countdown without the sentence above it; under 600px the product line goes too.
+- The page never scrolls, so laptop windows under 680px tall tighten their spacing while the countdown shows.
 - If the date cannot be read, the page and the action both count as "no date": a late signup costs less than a lost one.
 - Admin refuses a date that has passed. Removing the date, or setting a later one, opens a closed waitlist again.
 - Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag that tells them apart.
