@@ -12,6 +12,11 @@ export function resolveSiteUrl(): string {
   return PRODUCTION_URL;
 }
 
+/** The production deployment. Previews and local runs share the Shopify store but not the database, so nothing bulk goes out from them. */
+export function isLiveSite(): boolean {
+  return process.env.VERCEL_ENV === "production";
+}
+
 /** Base for every absolute URL the site emits (metadata, emails, the Snap finish callback). */
 export const SITE_URL = resolveSiteUrl();
 

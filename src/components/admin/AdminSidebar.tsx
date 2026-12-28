@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartBar, ChatCenteredText, CircleNotch, DownloadSimple, Gift, HandHeart, ListChecks, SignOut, SquaresFour, Tray } from "@phosphor-icons/react";
+import { ChartBar, ChatCenteredText, CircleNotch, DownloadSimple, EnvelopeSimple, Gift, HandHeart, ListChecks, SignOut, SquaresFour, Tray } from "@phosphor-icons/react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
@@ -122,6 +122,13 @@ export function AdminSidebar({ batches, issues }: AdminSidebarProps) {
             <SidebarMenuButton className={ACTIVE} isActive={pathname === "/admin/waitlist"} render={<Link href="/admin/waitlist" />}>
               <ListChecks />
               <span>Waitlist</span>
+              <AdminNavPending />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton className={ACTIVE} isActive={pathname === "/admin/early-access"} render={<Link href="/admin/early-access" />}>
+              <EnvelopeSimple />
+              <span>Early access email</span>
               <AdminNavPending />
             </SidebarMenuButton>
           </SidebarMenuItem>

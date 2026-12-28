@@ -5,7 +5,7 @@ Secrets live in `.env.local` (gitignored) locally and in Vercel project settings
 | Key | Purpose |
 | --- | --- |
 | `SHOPIFY_STORE_DOMAIN` | `xxx.myshopify.com`. Which store signups are written to |
-| `SHOPIFY_CLIENT_ID` | Dev Dashboard app Client ID, **`write_customers` scope only** |
+| `SHOPIFY_CLIENT_ID` | Dev Dashboard app Client ID, **`write_customers` scope only** (Shopify includes reading in it, which the early access email needs) |
 | `SHOPIFY_CLIENT_SECRET` | `shpss_…` Client Secret. Exchanged for a 24h Admin API token at request time |
 | `DATABASE_URL` | Neon Postgres for the sampling tables. Previews get their own Neon branch |
 | `SESSION_SECRET` | iron-session secret for the founder admin cookie, 32+ chars |
@@ -18,7 +18,7 @@ Secrets live in `.env.local` (gitignored) locally and in Vercel project settings
 | `BITESHIP_API_KEY` | Area search, rates, orders |
 | `BITESHIP_WEBHOOK_TOKEN` | Secret `?token=` on the Biteship webhook URL (Biteship signs nothing) |
 | `SAMPLE_ORIGIN_CONTACT_NAME`, `_PHONE`, `_ADDRESS`, `_AREA_ID`, `_POSTAL_CODE`, `_NOTE` | The BSD office as Biteship origin (all prefixed `SAMPLE_ORIGIN_`) |
-| `RESEND_API_KEY`, `SAMPLE_EMAIL_FROM`, `SAMPLE_EMAIL_REPLY_TO` | Sampler emails through Resend |
+| `RESEND_API_KEY`, `SAMPLE_EMAIL_FROM`, `SAMPLE_EMAIL_REPLY_TO` | Sampler emails and the early access email through Resend |
 | `BANK_NAME`, `BANK_ACCOUNT_HOLDER`, `BANK_ACCOUNT_NUMBER` | The account bank-transfer samplers pay into (CIMB Niaga, DAYA RAGA INDONESIA, 800207642000). Not secret, server-only |
 | `WHATSAPP_NUMBER` | Receives transfer proofs; any local format (`0812…`, `+62…`). Use a test number on Preview. While any of these four is empty, admin refuses to switch a batch to bank transfer |
 | `CRON_SECRET` | Vercel Cron sends it as `Authorization: Bearer …`; `/api/cron/feedback-reminders` refuses anything else |
@@ -44,6 +44,7 @@ Always `www`: the apex `getwithin.id` 308-redirects. The secret key needs permis
 - The app lives in the **Dev Dashboard** (`dev.shopify.com/dashboard`): scope `write_customers`, Release the version, Install on the store. In-admin custom apps and static `shpat_` tokens are gone.
 - The service exchanges Client ID + Secret for a short-lived token via `POST /admin/oauth/access_token` (`grant_type=client_credentials`) on each write, so there is no static token to store or rotate.
 - Never prefix these keys with `NEXT_PUBLIC_`. [shopify-customer.service.ts](../src/services/shopify-customer.service.ts) imports `server-only`, so importing it from a client component is a build error rather than a leaked secret.
+- The early access email reads customers' names and emails back. Shopify shares those only with an app that has protected customer data access, and may not on every plan. If it refuses, `/admin/early-access` says so and nothing can be sent.
 - The Admin API version is a code constant in that service, not an environment variable.
 - Shopify needs a customer metafield definition (`custom.instagram_handle`, single line text). Without it the value still writes but stays invisible in the admin UI.
 

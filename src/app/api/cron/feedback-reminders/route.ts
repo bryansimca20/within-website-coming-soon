@@ -1,15 +1,17 @@
 import { db } from "@/db/client";
 import { sampleBatches } from "@/db/schema";
+import { EarlyAccessService } from "@/services/early-access.service";
 import { dispatchPaidEmail } from "@/services/sample-email-dispatch.service";
 import { SampleFeedbackService } from "@/services/sample-feedback.service";
 import { SampleNotifier } from "@/services/sample-notifier.service";
 import { SampleRequestService } from "@/services/sample-request.service";
+import { ShopifyCustomerService } from "@/services/shopify-customer.service";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Daily (vercel.json): emails the check-in reminder to samplers delivered 7+ days ago with no check-in,
- * and retries any paid email that failed.
+ * and retries any paid email that failed. Also tells Shopify about waitlist unsubscribes it missed.
  * Vercel Cron sends `Authorization: Bearer $CRON_SECRET`; anything else is refused.
  */
 export async function GET(request: Request) {
@@ -35,5 +37,7 @@ export async function GET(request: Request) {
     }
   }
 
-  return Response.json({ due: due.length, sent });
+  const unsubscribed = await EarlyAccessService.retryUnsubscribes(db, ShopifyCustomerService.unsubscribe, now);
+
+  return Response.json({ due: due.length, sent, unsubscribed });
 }

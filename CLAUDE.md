@@ -104,7 +104,7 @@ Rules:
 
 | Route | System | Source |
 |---|---|---|
-| `/`, `/sample*` | WITHIN brand: Inter, ink on paper, square corners, one orange accent | [DESIGN.md](DESIGN.md) |
+| `/`, `/sample*`, `/unsubscribe/*` | WITHIN brand: Inter, ink on paper, square corners, one orange accent | [DESIGN.md](DESIGN.md) |
 | `/cohort`, 404, `/admin` | Transparency Lab: Geist, `--wi-*` tokens | [docs/transparency-lab.md](docs/transparency-lab.md) |
 
 **Components**
@@ -185,6 +185,7 @@ Read the one that matches the area before changing it, and update it in the same
 
 - [docs/environment.md](docs/environment.md): every env var, URL handling, Shopify app setup
 - [docs/waitlist.md](docs/waitlist.md): the `/` page and its signup path
+- [docs/early-access-email.md](docs/early-access-email.md): `/admin/early-access`, the send to the waitlist, and `/unsubscribe`
 - [docs/sampling-program.md](docs/sampling-program.md): `/sample` and `/admin` routes, payment, shipping, check-ins, batches
 - [docs/transparency-lab.md](docs/transparency-lab.md): tokens and UI rules for `/cohort`, the 404 and `/admin`
 - [DESIGN.md](DESIGN.md): the WITHIN brand system

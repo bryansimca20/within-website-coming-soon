@@ -1,6 +1,6 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { ShopifyCustomerService, SubscribeOutcome } from "./shopify-customer.service";
+import { classifyListErrors, ShopifyCustomerService, SubscribeOutcome } from "./shopify-customer.service";
 
 const CONSENTED_AT = "2026-07-20T00:00:00.000Z";
 
@@ -164,5 +164,58 @@ describe("ShopifyCustomerService.buildCustomerInput extra tags", () => {
 
   test("keeps the two base tags when no extras are given", () => {
     expect(ShopifyCustomerService.buildCustomerInput(base).tags).toEqual(["prelaunch", "coming-soon"]);
+  });
+});
+
+describe("reading the pre-launch list", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  /** Answers the token exchange, then each page in turn. */
+  function stubShopify(...answers: Array<{ status?: number; body: unknown }>) {
+    for (const key of ["SHOPIFY_STORE_DOMAIN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"]) vi.stubEnv(key, "x");
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.includes("access_token")) return Response.json({ access_token: "t" });
+      const next = answers.shift();
+      return Response.json(next?.body ?? {}, { status: next?.status ?? 200 });
+    });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  }
+  const node = (id: string, marketingState = "SUBSCRIBED", tags = ["prelaunch"]) => ({ id, firstName: "Fanny", tags, defaultEmailAddress: { emailAddress: `${id}@example.com`, marketingState } });
+  const page = (nodes: unknown[], endCursor: string | null) => ({ body: { data: { customers: { pageInfo: { hasNextPage: endCursor !== null, endCursor }, nodes } } } });
+
+  test("follows every page and keeps only the tag", async () => {
+    stubShopify(page([node("a"), node("b", "UNSUBSCRIBED")], "next"), page([node("c"), node("d", "SUBSCRIBED", ["other"])], null));
+    const list = await ShopifyCustomerService.listPrelaunchCustomers();
+
+    expect(list.ok && list.customers.map((customer) => [customer.email, customer.isSubscribed])).toEqual([["a@example.com", true], ["b@example.com", false], ["c@example.com", true]]);
+  });
+
+  test("a failing second page fails the whole read", async () => {
+    stubShopify(page([node("a")], "next"), { status: 502, body: {} });
+
+    expect(await ShopifyCustomerService.listPrelaunchCustomers()).toEqual({ ok: false, reason: "unavailable", code: "HTTP 502" });
+  });
+
+  test("blanked names or emails count as no access, never as a shorter list", async () => {
+    stubShopify({ body: { ...page([{ ...node("a"), defaultEmailAddress: null }], null).body, errors: [{ message: "This app is not approved to use the email field." }] } });
+
+    expect(await ShopifyCustomerService.listPrelaunchCustomers()).toMatchObject({ ok: false, reason: "access" });
+  });
+
+  test("says when this deployment has no keys", async () => {
+    vi.stubEnv("SHOPIFY_CLIENT_SECRET", "");
+
+    expect(await ShopifyCustomerService.listPrelaunchCustomers()).toEqual({ ok: false, reason: "setup", code: null });
+  });
+
+  test.each([
+    [[{ extensions: { code: "ACCESS_DENIED" } }], "access"],
+    [[{ extensions: { code: "THROTTLED" } }], "unavailable"],
+    [[{ extensions: { code: "undefinedField" } }], "refused"],
+  ])("%o reads as %s", (errors, reason) => {
+    expect(classifyListErrors(errors).reason).toBe(reason);
   });
 });
