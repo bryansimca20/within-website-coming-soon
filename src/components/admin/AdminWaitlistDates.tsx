@@ -56,7 +56,9 @@ function MissingOpening({ closesAt, now }: { closesAt: Date | null; now: Date })
       <span className="font-medium">Date missing.</span>{" "}
       {secondsLeft === 0
         ? "The waitlist has closed, and nobody on it knows when early access opens. Set the date now."
-        : `Set it before the waitlist closes, ${daysLeft === 1 ? "within a day" : `in ${daysLeft} days`}. Until then the homepage names no date.`}
+        : daysLeft === 1
+          ? "The waitlist closes within a day, so set this now."
+          : `The waitlist closes in ${daysLeft} days, so set this before then.`}
     </p>
   );
 }

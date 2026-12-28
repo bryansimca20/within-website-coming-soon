@@ -9,7 +9,7 @@ import { WaitlistPage } from "@/components/waitlist/WaitlistPage";
 
 export const dynamic = "force-dynamic";
 
-const OPEN_UNTIL = new Date("2027-01-15T03:00:00Z");
+const OPEN_UNTIL = new Date("2027-01-15T16:59:00Z");
 const PASSED = new Date("2026-12-20T16:59:00Z");
 
 /** Throwaway: renders each waitlist state with made-up data. Never merged. */
