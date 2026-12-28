@@ -20,10 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 /** `/sample`: reads the batch on every request, so changes in admin apply at once. */
 export default async function SampleRoute() {
   const now = new Date();
-  const [state, closesAt] = await Promise.all([SampleRequestService.pageState(db, now), WaitlistSettingsService.closesAtOrOpen(db)]);
+  const [state, dates] = await Promise.all([SampleRequestService.pageState(db, now), WaitlistSettingsService.datesOrNone(db)]);
 
   // snap.js only where Snap can open: a Xendit or bank-transfer batch never loads it.
   const takesMidtrans = state.kind === "open" && state.batch.paymentMethod === "midtrans";
 
-  return <SamplePage state={state} snapScriptUrl={takesMidtrans ? MidtransService.snapScriptUrl(MidtransService.environment()) : null} waitlistWindow={toWaitlistWindow(closesAt, now)} />;
+  return <SamplePage state={state} snapScriptUrl={takesMidtrans ? MidtransService.snapScriptUrl(MidtransService.environment()) : null} waitlistWindow={toWaitlistWindow(dates, now)} />;
 }

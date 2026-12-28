@@ -1,6 +1,6 @@
 {
-  "id": "79f5f1a6-e369-40b6-98f3-3298424cdefc",
-  "prevId": "e8332b08-b603-4d64-8081-8b090c04becf",
+  "id": "9148cf5f-6744-4123-aa7d-4d41fc6fa6fd",
+  "prevId": "db240f21-cfbc-4ba9-93b0-a78cf307da10",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1314,6 +1314,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "opens_at": {
+          "name": "opens_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -1331,6 +1337,10 @@
         "waitlist_settings_one_row": {
           "name": "waitlist_settings_one_row",
           "value": "\"waitlist_settings\".\"id\" = 'waitlist'"
+        },
+        "waitlist_settings_opens_after_close": {
+          "name": "waitlist_settings_opens_after_close",
+          "value": "\"waitlist_settings\".\"opens_at\" is null or (\"waitlist_settings\".\"closes_at\" is not null and \"waitlist_settings\".\"opens_at\" >= \"waitlist_settings\".\"closes_at\")"
         }
       },
       "isRLSEnabled": false

@@ -3,9 +3,9 @@ CREATE TABLE "early_access_email" (
 	"id" text PRIMARY KEY NOT NULL,
 	"shop_url" text NOT NULL,
 	"shop_password" text,
-	"opens_at" timestamp with time zone,
 	"include_samplers" boolean DEFAULT false NOT NULL,
 	"tested_at" timestamp with time zone,
+	"tested_opens_at" timestamp with time zone,
 	"tested_to" text,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );

@@ -42,7 +42,9 @@ beforeEach(async () => {
   db = made.db;
   close = () => made.pg.close();
   outbox = [];
-  await WaitlistSettingsService.setClosesAt(db, NOW, later(-60));
+  // The waitlist closed two days before early access opens.
+  await WaitlistSettingsService.setClosesAt(db, later(-2 * 24 * 60), later(-3 * 24 * 60));
+  await WaitlistSettingsService.setOpensAt(db, NOW, later(-3 * 24 * 60));
   await EarlyAccessService.saveSettings(db, SETTINGS, NOW);
   settings = await EarlyAccessService.settings(db);
 });
@@ -94,7 +96,7 @@ describe("settings", () => {
   test("moving the opening date on the Waitlist page asks for a new test and stops a page that shows the old one", async () => {
     await EarlyAccessService.markTested(db, settings, "bryan@example.com", NOW);
     const before = await EarlyAccessService.settings(db);
-    await WaitlistSettingsService.setClosesAt(db, later(60), NOW);
+    await WaitlistSettingsService.setOpensAt(db, later(60), NOW);
     const after = await EarlyAccessService.settings(db);
 
     expect(after.opensAt).toEqual(later(60));

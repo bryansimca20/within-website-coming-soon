@@ -4,7 +4,7 @@ One email that tells the waitlist how to get into the shop, sent from `/admin/ea
 
 ## The page
 
-1. **Details:** shop address, shop password, and whether people who only requested a sample are included. Stored in `early_access_email`, one row. The password is never in the code. The day early access opens is shown but not set here. It is a date of its own, separate from the waitlist's closing (founder decision, 2026-12-28), and is set at `/admin/waitlist` ([waitlist.md](waitlist.md)).
+1. **Details:** shop address, shop password, and whether people who only requested a sample are included. Stored in `early_access_email`, one row. The password is never in the code. The day early access opens is shown but not set here. It is a date of its own, `waitlist_settings.opens_at`, separate from the waitlist's closing (founder decision, 2026-12-28), and is set at `/admin/waitlist` ([waitlist.md](waitlist.md)).
 2. **Test:** sends the saved version to one typed address, with `[Test]` in the subject and a link to `/unsubscribe/test`, which changes nothing. The waitlist can't be emailed until this version has been tested; changing the address or password clears the test, and so does moving the opening date (`tested_opens_at` holds the date the test named). So does the opening time passing, because the wording changes from "opens today" to "is open".
 3. **Send:** held until the opening day, from 00:00 Jakarta time. It is never automatic: a founder presses it that day. The button names how many people will get it, and the count has to be typed to confirm. The server reads Shopify again and refuses if the count, the email or the opening date changed. Moving the date does not reach people who already got the email.
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { formatClosedMessage, formatClosesOn, formatEarlyAccess, formatJoinedTitle, WAITLIST_COPY } from "./waitlist-copy";
+import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
+
+import { formatClosedBody, formatClosedMessage, formatClosesOn, formatEarlyAccess, formatFormDates, formatJoinedTitle } from "./waitlist-copy";
 
 describe("formatJoinedTitle", () => {
   it("greets the person by first name", () => {
@@ -20,16 +22,35 @@ describe("formatJoinedTitle", () => {
   });
 });
 
-describe("closing date lines", () => {
+describe("date lines", () => {
   const closesAt = "2027-01-15T16:59:00.000Z";
+  const opensAt = "2027-01-18T03:00:00.000Z";
+  const noDates: IWaitlistWindow = { closesAt: null, isClosed: false, opensAt: null, isOpened: false };
+  const closingOnly: IWaitlistWindow = { ...noDates, closesAt };
+  const both: IWaitlistWindow = { ...closingOnly, opensAt };
 
-  it("names the date once there is one", () => {
-    expect(formatEarlyAccess(closesAt)).toBe("Early access opens 15 January, 23:59 WIB.");
-    expect(formatClosesOn(closesAt)).toBe("Early access opens 15 January, 23:59 WIB. The list closes at that moment.");
+  it("names no date while none is set", () => {
+    expect(formatEarlyAccess(noDates)).toBe("Join for early access.");
+    expect(formatFormDates(noDates)).toBeNull();
+  });
+
+  it("names only the closing while early access has no date", () => {
+    expect(formatEarlyAccess(closingOnly)).toBe("Join by 15 January, 23:59 WIB for early access.");
+    expect(formatFormDates(closingOnly)).toBe("The waitlist closes 15 January, 23:59 WIB.");
+    expect(formatClosesOn(closesAt)).toBe("The waitlist closes 15 January, 23:59 WIB.");
     expect(formatClosedMessage(new Date(closesAt))).toBe("The waitlist closed on 15 January, 23:59 WIB.");
   });
 
-  it("names no date while none is set", () => {
-    expect(formatEarlyAccess(null)).toBe(WAITLIST_COPY.earlyAccess.join);
+  it("names both once early access has a date", () => {
+    expect(formatEarlyAccess(both)).toBe("Join by 15 January, 23:59 WIB. Early access opens 18 January, 10:00 WIB.");
+    expect(formatFormDates(both)).toBe("The waitlist closes 15 January, 23:59 WIB. Early access opens 18 January, 10:00 WIB.");
+  });
+
+  it("tells closed-page visitors what comes next, before, between and after the dates", () => {
+    const followUs = "Follow us to hear when we open to everyone.";
+
+    expect(formatClosedBody({ ...closingOnly, isClosed: true })).toBe(`Everyone on the list gets an email when early access opens. ${followUs}`);
+    expect(formatClosedBody({ ...both, isClosed: true })).toBe(`Early access opens 18 January, 10:00 WIB. Everyone on the list gets an email. ${followUs}`);
+    expect(formatClosedBody({ ...both, isClosed: true, isOpened: true })).toBe(`Everyone on the list gets early access. ${followUs}`);
   });
 });

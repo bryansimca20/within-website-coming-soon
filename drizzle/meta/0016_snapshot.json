@@ -1,218 +1,9 @@
 {
-  "id": "e8332b08-b603-4d64-8081-8b090c04becf",
+  "id": "db240f21-cfbc-4ba9-93b0-a78cf307da10",
   "prevId": "a51fb7e8-698a-4780-80bb-32c6abad8435",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.early_access_email": {
-      "name": "early_access_email",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "shop_url": {
-          "name": "shop_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "shop_password": {
-          "name": "shop_password",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "opens_at": {
-          "name": "opens_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "include_samplers": {
-          "name": "include_samplers",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "tested_at": {
-          "name": "tested_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tested_to": {
-          "name": "tested_to",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.early_access_recipients": {
-      "name": "early_access_recipients",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "first_name": {
-          "name": "first_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "shopify_customer_id": {
-          "name": "shopify_customer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "is_sampler": {
-          "name": "is_sampler",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "status": {
-          "name": "status",
-          "type": "early_access_recipient_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'queued'"
-        },
-        "attempt": {
-          "name": "attempt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "attempt_started_at": {
-          "name": "attempt_started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "claimed_at": {
-          "name": "claimed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "resend_id": {
-          "name": "resend_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "error": {
-          "name": "error",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "unsubscribe_token": {
-          "name": "unsubscribe_token",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "unsubscribed_at": {
-          "name": "unsubscribed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "shopify_unsubscribed_at": {
-          "name": "shopify_unsubscribed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "early_access_recipients_status": {
-          "name": "early_access_recipients_status",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "early_access_recipients_email_unique": {
-          "name": "early_access_recipients_email_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
-        },
-        "early_access_recipients_unsubscribe_token_unique": {
-          "name": "early_access_recipients_unsubscribe_token_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "unsubscribe_token"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.sample_batches": {
       "name": "sample_batches",
       "schema": "",
@@ -1314,6 +1105,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "opens_at": {
+          "name": "opens_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -1331,22 +1128,16 @@
         "waitlist_settings_one_row": {
           "name": "waitlist_settings_one_row",
           "value": "\"waitlist_settings\".\"id\" = 'waitlist'"
+        },
+        "waitlist_settings_opens_after_close": {
+          "name": "waitlist_settings_opens_after_close",
+          "value": "\"waitlist_settings\".\"opens_at\" is null or (\"waitlist_settings\".\"closes_at\" is not null and \"waitlist_settings\".\"opens_at\" >= \"waitlist_settings\".\"closes_at\")"
         }
       },
       "isRLSEnabled": false
     }
   },
   "enums": {
-    "public.early_access_recipient_status": {
-      "name": "early_access_recipient_status",
-      "schema": "public",
-      "values": [
-        "queued",
-        "sending",
-        "sent",
-        "refused"
-      ]
-    },
     "public.review_share_consent": {
       "name": "review_share_consent",
       "schema": "public",

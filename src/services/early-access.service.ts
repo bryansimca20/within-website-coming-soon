@@ -123,7 +123,7 @@ export function testBlocker(settings: IEarlyAccessContent, now: Date): string | 
 export class EarlyAccessService {
   /** The saved settings, or the starting ones before the first save, with the opening date from the Waitlist page. */
   static async settings(db: SampleDatabase): Promise<IEarlyAccessContent> {
-    const [[row], opensAt] = await Promise.all([db.select().from(earlyAccessEmail).where(eq(earlyAccessEmail.id, SETTINGS_ID)), WaitlistSettingsService.closesAt(db)]);
+    const [[row], opensAt] = await Promise.all([db.select().from(earlyAccessEmail).where(eq(earlyAccessEmail.id, SETTINGS_ID)), WaitlistSettingsService.opensAt(db)]);
     const saved = row ?? { id: SETTINGS_ID, shopUrl: DEFAULT_SHOP_URL, shopPassword: null, includeSamplers: false, testedAt: null, testedOpensAt: null, testedTo: null, updatedAt: new Date(0) };
 
     return { ...saved, opensAt };

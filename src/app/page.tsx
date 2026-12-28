@@ -5,7 +5,7 @@ import { INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site
 import { SampleRequestService } from "@/services/sample-request.service";
 import { WaitlistSettingsService } from "@/services/waitlist-settings.service";
 
-/** Re-checks the sample batch and the waitlist's closing date at most once a minute. Admin changes to either refresh `/` at once. */
+/** Re-checks the sample batch and the waitlist's dates at most once a minute. Admin changes to either refresh `/` at once. */
 export const revalidate = 60;
 
 /** Organization + WebSite structured data for search engines. */
@@ -44,9 +44,9 @@ async function isSampleBatchOpen(): Promise<boolean> {
   }
 }
 
-/** When the waitlist closes, as of this render. */
+/** When the waitlist closes and early access opens, as of this render. */
 async function loadWaitlistWindow(): Promise<IWaitlistWindow> {
-  return toWaitlistWindow(await WaitlistSettingsService.closesAtOrOpen(db), new Date());
+  return toWaitlistWindow(await WaitlistSettingsService.datesOrNone(db), new Date());
 }
 
 /** WITHIN coming-soon page: the one-screen waitlist. */

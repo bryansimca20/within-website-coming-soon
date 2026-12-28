@@ -117,15 +117,15 @@
     {
       "idx": 16,
       "version": "7",
-      "when": 1798432972374,
-      "tag": "0016_early_access_email",
+      "when": 1798432500000,
+      "tag": "0016_early_access_opens",
       "breakpoints": true
     },
     {
       "idx": 17,
       "version": "7",
       "when": 1798434372178,
-      "tag": "0017_early_access_one_date",
+      "tag": "0017_early_access_email",
       "breakpoints": true
     }
   ]
