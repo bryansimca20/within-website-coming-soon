@@ -20,7 +20,7 @@ import { formatEarlyAccess, WAITLIST_COPY, WAITLIST_FEATURES, type WaitlistFeatu
 const WAITLIST_CTA_ID = "join";
 
 interface WaitlistPageProps {
-  /** True while a sample batch takes requests; shows the "Claim your samples" button. */
+  /** True while a sample batch takes requests; shows the "Claim your samples" button until early access has a date. */
   isSampleBatchOpen: boolean;
   /** When the waitlist closes; after it, the button gives way to the closed notice. */
   waitlistWindow: IWaitlistWindow;
@@ -38,7 +38,7 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
   const hasPassed = useWaitlistClosed(waitlistWindow);
   const isClosed = hasPassed && !isJoined;
   const { closesAt } = waitlistWindow;
-  // The page never scrolls, so laptop windows under 760px tall tighten up to keep both buttons in view.
+  // The page never scrolls, so laptop windows under 680px tall tighten up to keep the button in view.
   const isCountingDown = closesAt !== null && !hasPassed;
   const featureTriggerRef = useRef<HTMLButtonElement | null>(null);
   const ctaRef = useRef<HTMLButtonElement | null>(null);
@@ -97,33 +97,28 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
       <main
         className={cn(
           "flex min-h-0 flex-1 flex-col desk:grid desk:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] desk:grid-rows-[1fr_auto_auto_1fr] desk:gap-x-16 desk:px-12 desk:pt-10 desk:pb-12",
-          isCountingDown && "desk:[@media(max-height:759px)]:pt-6 desk:[@media(max-height:759px)]:pb-6"
+          isCountingDown && "desk:[@media(max-height:679px)]:pt-6 desk:[@media(max-height:679px)]:pb-6"
         )}
       >
         <div
           className={cn(
             "flex flex-none flex-col gap-2 pt-[18px] pb-1 desk:col-start-1 desk:row-start-2 desk:gap-6 desk:p-0",
-            isCountingDown && "desk:[@media(max-height:759px)]:gap-3"
+            isCountingDown && "desk:[@media(max-height:679px)]:gap-3"
           )}
         >
           <h1 className="m-0 animate-in text-[32px] leading-9 font-normal tracking-[-0.02em] ease-brand animation-duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none desk:text-[clamp(40px,min(4.45vw,7.1vh),64px)] desk:leading-none desk:tracking-[-0.03em] [@media(max-height:600px)]:text-[26px] [@media(max-height:600px)]:leading-[30px]">
             {WAITLIST_COPY.headline}
           </h1>
           {/* On very short phones the orbit has no room left, so the product line gives way to early access. */}
-          <p
-            className={cn(
-              "m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7 [@media(max-height:600px)_and_(max-width:899px)]:hidden",
-              isCountingDown && "desk:[@media(max-height:619px)]:hidden"
-            )}
-          >
+          <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7 [@media(max-height:600px)_and_(max-width:899px)]:hidden">
             {WAITLIST_COPY.subHeadline}
           </p>
-          {/* Phones under 780px tall have room for the countdown alone; the form still gives the date. */}
+          {/* Phones under 720px tall have room for the countdown alone; the form still gives the date. */}
           {!hasPassed && (
             <p
               className={cn(
                 "m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7",
-                closesAt !== null && "[@media(max-height:779px)_and_(max-width:899px)]:hidden"
+                closesAt !== null && "[@media(max-height:719px)_and_(max-width:899px)]:hidden"
               )}
             >
               <strong className="font-semibold">{WAITLIST_COPY.earlyAccess.lead}</strong> {formatEarlyAccess(closesAt)}
@@ -132,7 +127,7 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
           {isCountingDown && (
             <WaitlistCountdown
               closesAt={closesAt}
-              className="animate-in py-1.5 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:max-w-[460px] desk:py-3 desk:[@media(max-height:759px)]:py-2"
+              className="animate-in py-1.5 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:max-w-[460px] desk:py-3 desk:[@media(max-height:679px)]:py-2"
             />
           )}
         </div>
@@ -144,11 +139,12 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
           id={WAITLIST_CTA_ID}
           isJoined={isJoined}
           isClosed={isClosed}
-          isSampleBatchOpen={isSampleBatchOpen}
+          // A date puts early access first: the samples button leaves with it and stays away after it.
+          isSampleBatchOpen={isSampleBatchOpen && closesAt === null}
           onOpen={openFromCta}
           className={cn(
             "animate-in pt-6 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:100ms] motion-reduce:animate-none desk:col-start-1 desk:row-start-3 desk:max-w-[460px] desk:pt-12",
-            isCountingDown && "desk:[@media(max-height:759px)]:pt-9"
+            isCountingDown && "desk:[@media(max-height:679px)]:pt-9"
           )}
         />
       </main>
