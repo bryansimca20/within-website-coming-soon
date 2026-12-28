@@ -46,8 +46,8 @@ const SETUP: Record<WaitlistDateKind, IWaitlistDateSetup> = {
     }),
     confirmRemove: (hasPassed) =>
       hasPassed
-        ? { title: "Open the waitlist again?", body: "People can join again, and the homepage shows no countdown.", confirm: "Open the waitlist" }
-        : { title: "Remove the date?", body: "The waitlist stays open until you set a new date. The homepage stops counting down.", confirm: "Remove date" },
+        ? { title: "Open the waitlist again?", body: "People can join again. The homepage goes back to its usual look, with no countdown and no early access.", confirm: "Open the waitlist" }
+        : { title: "Remove the date?", body: "The waitlist stays open until you set a new date. The homepage goes back to its usual look, with no countdown and no early access.", confirm: "Remove date" },
   },
   opening: {
     title: "Early access opens",

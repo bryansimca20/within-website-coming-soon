@@ -28,7 +28,7 @@ Indonesian athletes and active people (running, cycling, gym, outdoor work) plus
 Positioned against plain water (replaces fluid, no minerals) and mainstream sports drinks (under-dosed minerals, buried under sugar). WITHIN's edge is honest, high electrolyte dosing with nothing artificial.
 
 ## Go-to-market
-Launching soon. Online first, direct-to-consumer, shipping across Indonesia. The waitlist confirmation thanks the visitor by first name says early access comes by email, and offers the Instagram follow; it does not talk about email frequency. Everyone on the waitlist orders before the public opening, and the list closes first: both dates are set in admin, and people on the list get the shop link and password by email when early access opens. No launch discount is offered (10% off removed 2026-10-19 while the offer is reconsidered). Only live channel pre-launch is Instagram @within__id.
+Launching soon. Online first, direct-to-consumer, shipping across Indonesia. The waitlist confirmation thanks the visitor by first name, says early access comes by email while the waitlist has a closing date, and offers the Instagram follow; it does not talk about email frequency. Everyone on the waitlist orders before the public opening, and the list closes first: both dates are set in admin, and people on the list get the shop link and password by email when early access opens. No launch discount is offered (10% off removed 2026-10-19 while the offer is reconsidered). Only live channel pre-launch is Instagram @within__id.
 
 ## Voice
 Fact-forward, honest, no hype, no filler verbs. Let the numbers and the transparency do the persuading.

@@ -40,9 +40,12 @@ export const WAITLIST_COPY = {
   headline: "Take back what you lose in the heat.",
   subHeadline:
     "Electrolytes for training, recovery, and everything that comes after. Dosed to the milligram. Made in Indonesia. Built for the heat.",
+  /** Shown only while the waitlist has a closing date. Without one the page, form and confirmation keep their launch wording. */
   earlyAccess: {
     lead: "The waitlist orders first.",
-    join: "Join for early access.",
+    sheetTitle: "Early access, and a free bottle for the first 50.",
+    sheetBody: "Everyone on the list can order before we open to everyone. Be one of the first 50 from it to order, and a 550 ml WITHIN bottle comes with your order.",
+    joinedNext: "You have early access. We will email you when it opens, before everyone else. Until then, go well.",
   },
   countdown: {
     label: "WAITLIST CLOSES IN",
@@ -84,9 +87,9 @@ export const WAITLIST_COPY = {
     sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8072971/",
   },
   sheet: {
-    title: "Early access, and a free bottle for the first 50.",
+    title: "A free WITHIN bottle for the first 50.",
     offer: {
-      body: "Everyone on the list can order before we open to everyone. Be one of the first 50 from it to order, and a 550 ml WITHIN bottle comes with your order.",
+      body: "Join the list. Be one of the first 50 from it to order at launch, and a 550 ml WITHIN bottle comes with your order.",
       bottleAlt: "Black 550 ml WITHIN squeeze bottle",
     },
     nameLabel: "Name",
@@ -103,8 +106,8 @@ export const WAITLIST_COPY = {
     paragraphs: [
       "Not only for signing up. For the hours you put in before you ever heard of us, in heat that takes more than it should.",
       "We made WITHIN for the part of you that keeps going.",
-      "You have early access. We will email you when it opens, before everyone else. Until then, go well.",
     ],
+    next: "Watch Instagram for the launch, then your inbox. Until then, go well.",
     signaturePlace: "JAKARTA",
     follow: "Follow ",
     edit: "Edit my details",
@@ -124,10 +127,10 @@ function formatOpensOn(opensAt: string): string {
   return `Early access opens ${formatClosingShort(new Date(opensAt))}.`;
 }
 
-/** The early access line under the subline. It names each date only once that date is set. */
-export function formatEarlyAccess({ closesAt, opensAt }: IWaitlistWindow): string {
+/** The dates in the early access line under the subline, or null while no closing date is set. */
+export function formatEarlyAccess({ closesAt, opensAt }: IWaitlistWindow): string | null {
   if (closesAt === null) {
-    return WAITLIST_COPY.earlyAccess.join;
+    return null;
   }
   const joinBy = `Join by ${formatClosingShort(new Date(closesAt))}`;
 
@@ -146,6 +149,13 @@ export function formatFormDates({ closesAt, opensAt }: IWaitlistWindow): string 
   }
 
   return opensAt === null ? formatClosesOn(closesAt) : `${formatClosesOn(closesAt)} ${formatOpensOn(opensAt)}`;
+}
+
+/** The confirmation's paragraphs. The last one says what comes next: early access by email, or the launch while no closing date is set. */
+export function joinedParagraphs({ closesAt }: IWaitlistWindow): string[] {
+  const { joined, earlyAccess } = WAITLIST_COPY;
+
+  return [...joined.paragraphs, closesAt === null ? joined.next : earlyAccess.joinedNext];
 }
 
 /** What the closed page tells visitors: before early access has a date, between the two dates, and once it is up. */

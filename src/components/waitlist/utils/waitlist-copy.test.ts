@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 
-import { formatClosedBody, formatClosedMessage, formatClosesOn, formatEarlyAccess, formatFormDates, formatJoinedTitle } from "./waitlist-copy";
+import { formatClosedBody, formatClosedMessage, formatClosesOn, formatEarlyAccess, formatFormDates, formatJoinedTitle, joinedParagraphs } from "./waitlist-copy";
 
 describe("formatJoinedTitle", () => {
   it("greets the person by first name", () => {
@@ -30,8 +30,13 @@ describe("date lines", () => {
   const both: IWaitlistWindow = { ...closingOnly, opensAt };
 
   it("names no date while none is set", () => {
-    expect(formatEarlyAccess(noDates)).toBe("Join for early access.");
+    expect(formatEarlyAccess(noDates)).toBeNull();
     expect(formatFormDates(noDates)).toBeNull();
+  });
+
+  it("promises early access in the confirmation only while there is a closing date", () => {
+    expect(joinedParagraphs(noDates).at(-1)).toBe("Watch Instagram for the launch, then your inbox. Until then, go well.");
+    expect(joinedParagraphs(closingOnly).at(-1)).toBe("You have early access. We will email you when it opens, before everyone else. Until then, go well.");
   });
 
   it("names only the closing while early access has no date", () => {

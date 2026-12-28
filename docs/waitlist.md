@@ -19,7 +19,7 @@ The page revalidates at most every 60 seconds (`revalidate = 60` in `app/page.ts
 
 ## Early access: the closing date and the opening date
 
-Everyone on the waitlist can order before WITHIN opens to everyone. The page says so under the subline, in the form, and in the confirmation.
+Everyone on the waitlist can order before WITHIN opens to everyone. While the waitlist has a closing date, the page says so under the subline, in the form, and in the confirmation.
 
 There are two dates (founder decisions, 2026-12-28). First the waitlist closes, starting at 15 January 2027, 23:59 WIB (set by migration `0016_early_access_opens`). Then early access opens, probably a couple of days later; that date waits on the manufacturer. On that day people on the list get the shop link and password by email. Founders set both at `/admin/waitlist`, in Jakarta time.
 
@@ -27,7 +27,7 @@ They are `waitlist_settings.closes_at` and `waitlist_settings.opens_at`, one row
 
 | Closing date | What visitors get |
 | --- | --- |
-| Removed | The waitlist stays open. The page names early access, with no date and no countdown |
+| Removed | The waitlist stays open. The page, form and confirmation look and read as they did before early access (founder decision, 2026-12-28): no countdown, no mention of early access, and "Claim your samples" back while a batch takes requests |
 | In the future | "Join by 15 January, 23:59 WIB for early access." and `WaitlistCountdown`, ticking once a second. The form names the closing too. Once the opening has a date, both lines add it |
 | Passed | `WaitlistClosedNotice` and an Instagram link replace the offer and the orange button. It says everyone on the list gets an email when early access opens, with the date once there is one, and "gets early access" after it. `/sample` swaps its waitlist button for the same link. `subscribeAction` refuses with "The waitlist closed on ..." |
 
