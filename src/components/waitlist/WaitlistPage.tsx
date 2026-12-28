@@ -38,6 +38,8 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
   const hasPassed = useWaitlistClosed(waitlistWindow);
   const isClosed = hasPassed && !isJoined;
   const { closesAt } = waitlistWindow;
+  // The page never scrolls, so laptop windows under 760px tall tighten up to keep both buttons in view.
+  const isCountingDown = closesAt !== null && !hasPassed;
   const featureTriggerRef = useRef<HTMLButtonElement | null>(null);
   const ctaRef = useRef<HTMLButtonElement | null>(null);
 
@@ -92,13 +94,28 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
       <WaitlistHeader />
       {/* Phone stacks headline, sachet, button. Desktop is two columns, copy centred beside the sachet.
           Entrances are CSS, so they start at first paint rather than after hydration. */}
-      <main className="flex min-h-0 flex-1 flex-col desk:grid desk:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] desk:grid-rows-[1fr_auto_auto_1fr] desk:gap-x-16 desk:px-12 desk:pt-10 desk:pb-12">
-        <div className="flex flex-none flex-col gap-2 pt-[18px] pb-1 desk:col-start-1 desk:row-start-2 desk:gap-6 desk:p-0">
+      <main
+        className={cn(
+          "flex min-h-0 flex-1 flex-col desk:grid desk:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] desk:grid-rows-[1fr_auto_auto_1fr] desk:gap-x-16 desk:px-12 desk:pt-10 desk:pb-12",
+          isCountingDown && "desk:[@media(max-height:759px)]:pt-6 desk:[@media(max-height:759px)]:pb-6"
+        )}
+      >
+        <div
+          className={cn(
+            "flex flex-none flex-col gap-2 pt-[18px] pb-1 desk:col-start-1 desk:row-start-2 desk:gap-6 desk:p-0",
+            isCountingDown && "desk:[@media(max-height:759px)]:gap-3"
+          )}
+        >
           <h1 className="m-0 animate-in text-[32px] leading-9 font-normal tracking-[-0.02em] ease-brand animation-duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none desk:text-[clamp(40px,min(4.45vw,7.1vh),64px)] desk:leading-none desk:tracking-[-0.03em] [@media(max-height:600px)]:text-[26px] [@media(max-height:600px)]:leading-[30px]">
             {WAITLIST_COPY.headline}
           </h1>
           {/* On very short phones the orbit has no room left, so the product line gives way to early access. */}
-          <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7 [@media(max-height:600px)_and_(max-width:899px)]:hidden">
+          <p
+            className={cn(
+              "m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7 [@media(max-height:600px)_and_(max-width:899px)]:hidden",
+              isCountingDown && "desk:[@media(max-height:619px)]:hidden"
+            )}
+          >
             {WAITLIST_COPY.subHeadline}
           </p>
           {/* Phones under 780px tall have room for the countdown alone; the form still gives the date. */}
@@ -112,10 +129,10 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
               <strong className="font-semibold">{WAITLIST_COPY.earlyAccess.lead}</strong> {formatEarlyAccess(closesAt)}
             </p>
           )}
-          {!hasPassed && closesAt !== null && (
+          {isCountingDown && (
             <WaitlistCountdown
               closesAt={closesAt}
-              className="animate-in py-1.5 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:max-w-[460px] desk:py-3"
+              className="animate-in py-1.5 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:max-w-[460px] desk:py-3 desk:[@media(max-height:759px)]:py-2"
             />
           )}
         </div>
@@ -129,7 +146,10 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
           isClosed={isClosed}
           isSampleBatchOpen={isSampleBatchOpen}
           onOpen={openFromCta}
-          className="animate-in pt-6 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:100ms] motion-reduce:animate-none desk:col-start-1 desk:row-start-3 desk:max-w-[460px] desk:pt-12"
+          className={cn(
+            "animate-in pt-6 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:100ms] motion-reduce:animate-none desk:col-start-1 desk:row-start-3 desk:max-w-[460px] desk:pt-12",
+            isCountingDown && "desk:[@media(max-height:759px)]:pt-9"
+          )}
         />
       </main>
       <WaitlistFeatureDialog

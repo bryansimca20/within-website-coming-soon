@@ -31,6 +31,7 @@ One date rules both sides: early access opens and the waitlist closes at the sam
 
 - `/` is cached, so the countdown is empty in the HTML and `useWaitlistClosed` compares the date with the visitor's clock: an open tab closes within a second of the date. `subscribeAction` checks the server's clock, which decides.
 - Phones under 780px tall show the countdown without the sentence above it; under 600px the product line goes too.
+- The page never scrolls, so laptop windows under 760px tall tighten their spacing while the countdown shows, and under 620px the product line goes.
 - If the date cannot be read, the page and the action both count as "no date": a late signup costs less than a lost one.
 - Admin refuses a date that has passed. Removing the date, or setting a later one, opens a closed waitlist again.
 - Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag that tells them apart.
