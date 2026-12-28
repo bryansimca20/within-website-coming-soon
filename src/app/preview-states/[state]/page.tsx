@@ -1,3 +1,6 @@
+import { sql } from "drizzle-orm";
+
+import { db } from "@/db/client";
 import { toWaitlistWindow } from "@/app/utils/waitlist-window";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminWaitlistDates } from "@/components/admin/AdminWaitlistDates";
@@ -26,6 +29,13 @@ export default async function PreviewStates({ params, searchParams }: { params: 
         })}
       </div>
     );
+  }
+  if (state === "diag") {
+    const migrations = await db.execute(sql`select id, created_at from drizzle.__drizzle_migrations order by created_at desc limit 5`);
+    const columns = await db.execute(sql`select column_name from information_schema.columns where table_name = 'waitlist_settings'`);
+    const rows = await db.execute(sql`select closes_at from waitlist_settings`);
+    const tables = await db.execute(sql`select table_name from information_schema.tables where table_name like 'early_access%'`);
+    return <pre>{JSON.stringify({ migrations, columns, rows, tables }, null, 1)}</pre>;
   }
   const now = new Date();
   const closesAt = state.includes("live") ? new Date(now.getTime() + 20_000) : state.includes("closed") ? PASSED : state.includes("none") ? null : OPEN_UNTIL;
