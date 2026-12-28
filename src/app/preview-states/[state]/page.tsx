@@ -9,7 +9,7 @@ import { WaitlistPage } from "@/components/waitlist/WaitlistPage";
 
 export const dynamic = "force-dynamic";
 
-const OPEN_UNTIL = new Date("2027-01-15T16:59:00Z");
+const OPEN_UNTIL = new Date("2027-01-15T03:00:00Z");
 const PASSED = new Date("2026-12-20T16:59:00Z");
 
 /** Throwaway: renders each waitlist state with made-up data. Never merged. */
@@ -39,7 +39,7 @@ export default async function PreviewStates({ params, searchParams }: { params: 
               <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
                 <div className="flex flex-col gap-1">
                   <h1 className="m-0 text-h1 font-medium tracking-[-0.02em] text-wi-black">Waitlist</h1>
-                  <p className="m-0 text-sm text-wi-ink-500">When the waitlist stops taking sign-ups, on the homepage and on /sample.</p>
+                  <p className="m-0 text-sm text-wi-ink-500">When early access opens. The waitlist closes at the same moment.</p>
                 </div>
                 <AdminWaitlistClosing closingValue={date === null ? null : toJakartaInputValue(date)} closingLabel={date === null ? null : formatClosingLong(date)} isClosed={date === PASSED} />
               </main>
