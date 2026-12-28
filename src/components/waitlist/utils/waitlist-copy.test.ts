@@ -24,8 +24,8 @@ describe("closing date lines", () => {
   const closesAt = "2027-01-15T16:59:00.000Z";
 
   it("names the date once there is one", () => {
-    expect(formatEarlyAccess(closesAt)).toBe("Join by 15 January, 23:59 WIB for early access.");
-    expect(formatClosesOn(closesAt)).toBe("The waitlist closes on 15 January, 23:59 WIB.");
+    expect(formatEarlyAccess(closesAt)).toBe("Early access opens 15 January, 23:59 WIB.");
+    expect(formatClosesOn(closesAt)).toBe("Early access opens 15 January, 23:59 WIB. The list closes at that moment.");
     expect(formatClosedMessage(new Date(closesAt))).toBe("The waitlist closed on 15 January, 23:59 WIB.");
   });
 
