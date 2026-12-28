@@ -25,7 +25,7 @@ describe("closing date lines", () => {
 
   it("names the date once there is one", () => {
     expect(formatEarlyAccess(closesAt)).toBe("Join by 15 January, 23:59 WIB for early access.");
-    expect(formatClosesOn(closesAt)).toBe("The waitlist closes on 15 January, 23:59 WIB.");
+    expect(formatClosesOn(closesAt)).toBe("Closes on 15 January, 23:59 WIB.");
     expect(formatClosedMessage(new Date(closesAt))).toBe("The waitlist closed on 15 January, 23:59 WIB.");
   });
 

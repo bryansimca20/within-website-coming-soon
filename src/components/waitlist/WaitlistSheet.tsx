@@ -73,7 +73,7 @@ export function WaitlistSheet({ isOpen, onOpenChange, closesAt, onJoined, trigge
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1 desk:gap-1.5">
-              <DialogTitle className="m-0 text-[26px] leading-[30px] font-normal tracking-[-0.01em] desk:text-[32px] desk:leading-9">
+              <DialogTitle className="m-0 text-[26px] leading-[30px] font-normal tracking-[-0.01em] text-balance desk:text-[32px] desk:leading-9">
                 {sheet.title}
               </DialogTitle>
               <p className="m-0 mt-1 text-sm leading-5 text-pretty desk:text-base desk:leading-6">

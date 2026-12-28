@@ -117,9 +117,9 @@ export function formatEarlyAccess(closesAt: string | null): string {
   return closesAt === null ? WAITLIST_COPY.earlyAccess.join : `Join by ${formatClosingShort(new Date(closesAt))} for early access.`;
 }
 
-/** The closing date as its own line in the form: "The waitlist closes on 15 January, 23:59 WIB." */
+/** The closing date as its own line in the form: "Closes on 15 January, 23:59 WIB." */
 export function formatClosesOn(closesAt: string): string {
-  return `The waitlist closes on ${formatClosingShort(new Date(closesAt))}.`;
+  return `Closes on ${formatClosingShort(new Date(closesAt))}.`;
 }
 
 /** What a signup gets after the closing date: "The waitlist closed on 15 January, 23:59 WIB." */
