@@ -42,7 +42,7 @@ export const WAITLIST_COPY = {
     "Electrolytes for training, recovery, and everything that comes after. Dosed to the milligram. Made in Indonesia. Built for the heat.",
   earlyAccess: {
     lead: "The waitlist orders first.",
-    join: "Join for early access, before we open to everyone.",
+    join: "Join for early access.",
   },
   sachetAlt: "WITHIN orange electrolyte sachet",
   cta: "Join the waitlist",

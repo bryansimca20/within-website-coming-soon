@@ -32,7 +32,7 @@ A founder sets the closing date and time at `/admin/waitlist`, in Jakarta time. 
 - `/` is cached, so `useWaitlistClosed` compares the date with the visitor's clock, and an open tab closes within 10 seconds. `subscribeAction` checks the server's clock, which decides.
 - If the date cannot be read, the page and the action both count as "no date": a late signup costs less than a lost one.
 - Admin refuses a date that has passed. Removing the date, or setting a later one, opens a closed waitlist again.
-- Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag for shipped ones.
+- Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag that tells them apart.
 
 ## Signup path
 
