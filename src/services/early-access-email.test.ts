@@ -35,7 +35,7 @@ describe("renderEarlyAccessEmail", () => {
   test("names the opening in Jakarta time while it is still ahead", () => {
     const email = renderEarlyAccessEmail({ ...CONTEXT, now: BEFORE });
 
-    expect(email.subject).toBe("Fanny, your early access opens soon");
+    expect(email.subject).toBe("Fanny, your early access opens today");
     expect(email.text).toContain("OPENS: Friday 1 February 2030, 10:00 WIB");
     expect(email.text).not.toContain("It's open now");
   });

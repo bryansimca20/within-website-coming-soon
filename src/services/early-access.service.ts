@@ -6,6 +6,7 @@ import { DEFAULT_SHOP_URL, type IEarlyAccessSettings } from "@/app/utils/early-a
 import type { IEarlyAccessLeftOut, IEarlyAccessProgress } from "@/app/utils/early-access-state";
 import { normalizeEmail } from "@/app/utils/subscriber-input";
 import { generateAccessToken } from "@/app/utils/token";
+import { formatClosingLong, toJakartaInputValue } from "@/app/utils/waitlist-window";
 import type { SampleDatabase } from "@/db/database";
 import { type EarlyAccessEmail, earlyAccessEmail, type EarlyAccessRecipient, earlyAccessRecipients } from "@/db/schema";
 import { SITE_URL } from "@/lib/site";
@@ -15,7 +16,7 @@ import type { EmailOutcome, IEmailMessage } from "./email.service";
 import { type IPrelaunchCustomer, SAMPLING_TAG_PREFIX } from "./shopify-customer.service";
 import { WaitlistSettingsService } from "./waitlist-settings.service";
 
-/** Everything the email says: the saved details, and the opening date, which is the moment the waitlist closes. */
+/** Everything the email says: the saved details, and when early access opens, which is set on the Waitlist page. */
 export interface IEarlyAccessContent extends EarlyAccessEmail {
   opensAt: Date | null;
 }
@@ -92,10 +93,18 @@ export function contentVersion(content: IEarlyAccessContent): string {
   return `${content.updatedAt.toISOString()}/${content.opensAt?.toISOString() ?? "no-date"}`;
 }
 
+/** The email goes out on the day early access opens (founder decision, 2026-12-28), from midnight in Jakarta. */
+function hasOpeningDayArrived(opensAt: Date, now: Date): boolean {
+  const day = (date: Date) => toJakartaInputValue(date).slice(0, 10);
+
+  return day(now) >= day(opensAt);
+}
+
 /** What still has to happen before the waitlist can get the email, in the order a founder does it. Null when ready. */
 export function sendBlocker(settings: IEarlyAccessContent, now: Date): string | null {
   if (settings.shopPassword === null) return "Add the shop password first.";
-  if (settings.opensAt === null) return "Set the early access date first, on the Waitlist page.";
+  if (settings.opensAt === null) return "Set the day early access opens first, on the Waitlist page.";
+  if (!hasOpeningDayArrived(settings.opensAt, now)) return `Held until the opening day. Early access opens ${formatClosingLong(settings.opensAt)}, so this unlocks at 00:00 that day. Tests work now.`;
 
   return testBlocker(settings, now);
 }

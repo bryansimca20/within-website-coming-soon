@@ -16,10 +16,10 @@ export const EARLY_ACCESS_EMAIL_COPY = {
     preheader: "The shop is open for the waitlist. Here is your password and how to order.",
     intro: "You signed up before there was anything to buy, so the shop opens to you first. It's open now, before everyone else.",
   },
-  // When it goes out ahead of the opening time.
+  // Between midnight and the opening time. It never goes out before the opening day, so "today" always holds.
   upcoming: {
-    subject: "{name}, your early access opens soon",
-    subjectPlain: "Your early access to WITHIN opens soon",
+    subject: "{name}, your early access opens today",
+    subjectPlain: "Your early access to WITHIN opens today",
     preheader: "The shop opens for the waitlist on {opens}. Here is how to get in.",
     intro: "You signed up before there was anything to buy, so the shop opens to you first, before everyone else.",
   },

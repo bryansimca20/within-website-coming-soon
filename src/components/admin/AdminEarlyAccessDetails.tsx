@@ -40,7 +40,7 @@ export function AdminEarlyAccessDetails({ opens, ...saved }: AdminEarlyAccessDet
           <div className="flex flex-col gap-1.5">
             <p className="m-0 text-sm leading-none font-medium">Opens at</p>
             <p className="m-0 flex min-h-9 items-center text-sm text-wi-black">{opens ?? "No date yet"}</p>
-            <p className="m-0 text-xs leading-[18px] text-wi-ink-500">The moment the waitlist closes. <Link href="/admin/waitlist" className="text-wi-black underline underline-offset-2">{opens === null ? "Set it" : "Change it"} on the Waitlist page</Link>.</p>
+            <p className="m-0 text-xs leading-[18px] text-wi-ink-500">The email goes out that day. <Link href="/admin/waitlist" className="text-wi-black underline underline-offset-2">{opens === null ? "Set it" : "Change it"} on the Waitlist page</Link>.</p>
           </div>
         </div>
         <Label htmlFor="early-samplers" className="items-start leading-5 font-normal text-wi-ink-700">

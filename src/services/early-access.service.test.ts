@@ -5,7 +5,7 @@ import type { SampleDatabase } from "@/db/database";
 import { earlyAccessRecipients } from "@/db/schema";
 
 import { makeTestDb } from "../../test/sample-db";
-import { contentVersion, EarlyAccessService, type IEarlyAccessContent, type IEarlyAccessMember, selectMembers, sendBlocker } from "./early-access.service";
+import { contentVersion, EarlyAccessService, type IEarlyAccessContent, type IEarlyAccessMember, selectMembers, sendBlocker, testBlocker } from "./early-access.service";
 import type { EmailOutcome, IEmailMessage } from "./email.service";
 import type { IPrelaunchCustomer } from "./shopify-customer.service";
 import { WaitlistSettingsService } from "./waitlist-settings.service";
@@ -82,6 +82,15 @@ describe("settings", () => {
     expect(sendBlocker(await EarlyAccessService.settings(db), later(2))).toMatch(/test/);
   });
 
+  test("held until midnight in Jakarta on the opening day, however early it was tested", () => {
+    // NOW is 10:00 on 1 February in Jakarta.
+    const tested = { ...settings, testedAt: later(-3 * 24 * 60), testedOpensAt: NOW };
+    expect(sendBlocker(tested, later(-24 * 60))).toMatch(/Held until the opening day.*Friday 1 February 2030, 10:00 WIB/);
+    expect(sendBlocker(tested, later(-10 * 60 - 1))).toMatch(/Held/);
+    expect(sendBlocker(tested, later(-10 * 60))).toBeNull();
+    expect(testBlocker(tested, later(-24 * 60))).toBeNull();
+  });
+
   test("moving the opening date on the Waitlist page asks for a new test and stops a page that shows the old one", async () => {
     await EarlyAccessService.markTested(db, settings, "bryan@example.com", NOW);
     const before = await EarlyAccessService.settings(db);
@@ -104,7 +113,7 @@ describe("settings", () => {
 
   test("password, date and a test of the wording that goes out all come first", () => {
     expect(sendBlocker({ ...settings, shopPassword: null }, NOW)).toMatch(/password/);
-    expect(sendBlocker({ ...settings, opensAt: null }, NOW)).toMatch(/date/);
+    expect(sendBlocker({ ...settings, opensAt: null }, NOW)).toMatch(/day early access opens/);
     const testedBeforeOpening = { ...settings, opensAt: later(60), testedAt: NOW, testedOpensAt: later(60) };
     expect(sendBlocker(testedBeforeOpening, later(30))).toBeNull();
     expect(sendBlocker(testedBeforeOpening, later(61))).toMatch(/wording changed/);
