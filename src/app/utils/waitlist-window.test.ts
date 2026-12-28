@@ -26,9 +26,23 @@ describe("isWaitlistClosed", () => {
 });
 
 describe("toWaitlistWindow", () => {
-  it("carries the date as an ISO string", () => {
-    expect(toWaitlistWindow(CLOSES_AT, new Date("2027-01-01T00:00:00Z"))).toEqual({ closesAt: "2027-01-15T16:59:00.000Z", isClosed: false });
-    expect(toWaitlistWindow(null, new Date())).toEqual({ closesAt: null, isClosed: false });
+  const OPENS_AT = new Date("2027-01-18T03:00:00.000Z");
+
+  it("carries the dates as ISO strings", () => {
+    expect(toWaitlistWindow({ closesAt: CLOSES_AT, opensAt: null }, new Date("2027-01-01T00:00:00Z"))).toEqual({
+      closesAt: "2027-01-15T16:59:00.000Z",
+      isClosed: false,
+      opensAt: null,
+      isOpened: false,
+    });
+    expect(toWaitlistWindow({ closesAt: null, opensAt: null }, new Date())).toEqual({ closesAt: null, isClosed: false, opensAt: null, isOpened: false });
+  });
+
+  it("tells the days between the closing and the opening apart from early access itself", () => {
+    const dates = { closesAt: CLOSES_AT, opensAt: OPENS_AT };
+
+    expect(toWaitlistWindow(dates, new Date("2027-01-17T00:00:00Z"))).toMatchObject({ isClosed: true, isOpened: false });
+    expect(toWaitlistWindow(dates, OPENS_AT)).toMatchObject({ isClosed: true, isOpened: true });
   });
 });
 

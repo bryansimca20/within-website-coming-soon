@@ -38,7 +38,7 @@ POST /api/webhooks/biteship?token=      order re-fetched from Biteship, shipped/
                                         furthest along); a reviewed box counts as delivered (src/app/utils/sample-stats.ts)
 /admin/reviews[?batch=&stars=]          review score: average stars, star split, taste, effectiveness, felt, each review
 /admin/reviews/export/judgeme[?handle=] shareable reviews as a Judge.me import CSV
-/admin/waitlist                         when early access opens and the waitlist closes (docs/waitlist.md)
+/admin/waitlist                         when the waitlist closes and when early access opens (docs/waitlist.md)
 /admin/batches/[batchId]/requests       one batch: status, payment method, capacity, hold, counts, Payments to confirm,
                                         search (box, name, email or payment code), ship runs
 /admin/batches/[batchId]/export (+ /registrations, /feedback)  that batch's two CSVs

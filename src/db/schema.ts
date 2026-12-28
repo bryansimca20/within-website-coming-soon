@@ -257,13 +257,18 @@ export const sampleWebhookEvents = pgTable("sample_webhook_events", {
   error: text("error"),
 }, (table) => [index("sample_webhook_events_external_ref").on(table.externalRef)]);
 
-/** The one row of waitlist settings. No row, or a null `closesAt`, means the waitlist is open and early access has no date yet. */
+/** The one row of waitlist settings. A null `closesAt` keeps the waitlist open; a null `opensAt` means early access has no date yet. */
 export const waitlistSettings = pgTable("waitlist_settings", {
   id: text("id").primaryKey().default("waitlist"),
-  /** The moment early access opens. The waitlist takes no signups from then on, so one date rules both. */
+  /** The waitlist takes no signups from this moment on. The homepage counts down to it. */
   closesAt: timestamptz("closes_at"),
+  /** The moment early access opens for the waitlist. Never before `closesAt`, since nobody joins once early access is up. */
+  opensAt: timestamptz("opens_at"),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
-}, (table) => [check("waitlist_settings_one_row", sql`${table.id} = 'waitlist'`)]);
+}, (table) => [
+  check("waitlist_settings_one_row", sql`${table.id} = 'waitlist'`),
+  check("waitlist_settings_opens_after_close", sql`${table.opensAt} is null or (${table.closesAt} is not null and ${table.opensAt} >= ${table.closesAt})`),
+]);
 
 export type SampleBatch = typeof sampleBatches.$inferSelect;
 export type SampleRequest = typeof sampleRequests.$inferSelect;

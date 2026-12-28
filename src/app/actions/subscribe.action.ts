@@ -49,7 +49,7 @@ export async function subscribeAction(formData: FormData): Promise<SubscribeStat
     return { status: SubscribeStatus.Error, message: parsed.message, field: parsed.field };
   }
 
-  const closesAt = await WaitlistSettingsService.closesAtOrOpen(db);
+  const { closesAt } = await WaitlistSettingsService.datesOrNone(db);
   if (closesAt !== null && isWaitlistClosed(closesAt, new Date())) {
     return { status: SubscribeStatus.Error, message: formatClosedMessage(closesAt), field: null };
   }

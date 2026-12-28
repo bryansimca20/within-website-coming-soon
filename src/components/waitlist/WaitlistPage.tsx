@@ -20,9 +20,9 @@ import { formatEarlyAccess, WAITLIST_COPY, WAITLIST_FEATURES, type WaitlistFeatu
 const WAITLIST_CTA_ID = "join";
 
 interface WaitlistPageProps {
-  /** True while a sample batch takes requests; shows the "Claim your samples" button until early access has a date. */
+  /** True while a sample batch takes requests; shows the "Claim your samples" button until the waitlist has a closing date. */
   isSampleBatchOpen: boolean;
-  /** When the waitlist closes; after it, the button gives way to the closed notice. */
+  /** When the waitlist closes and early access opens; after the closing, the button gives way to the closed notice. */
   waitlistWindow: IWaitlistWindow;
 }
 
@@ -121,7 +121,7 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
                 closesAt !== null && "[@media(max-height:719px)_and_(max-width:899px)]:hidden"
               )}
             >
-              <strong className="font-semibold">{WAITLIST_COPY.earlyAccess.lead}</strong> {formatEarlyAccess(closesAt)}
+              <strong className="font-semibold">{WAITLIST_COPY.earlyAccess.lead}</strong> {formatEarlyAccess(waitlistWindow)}
             </p>
           )}
           {isCountingDown && (
@@ -139,7 +139,8 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
           id={WAITLIST_CTA_ID}
           isJoined={isJoined}
           isClosed={isClosed}
-          // A date puts early access first: the samples button leaves with it and stays away after it.
+          waitlistWindow={waitlistWindow}
+          // The samples button never shows next to the countdown, and stays away once the waitlist has closed.
           isSampleBatchOpen={isSampleBatchOpen && closesAt === null}
           onOpen={openFromCta}
           className={cn(
@@ -157,7 +158,7 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
       <WaitlistSheet
         isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
-        closesAt={closesAt}
+        waitlistWindow={waitlistWindow}
         onJoined={handleJoined}
         triggerRef={ctaRef}
       />

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { formatClosesOn, WAITLIST_COPY } from "./utils/waitlist-copy";
 
 interface WaitlistCountdownProps {
-  /** When the waitlist closes and early access opens (ISO). */
+  /** When the waitlist closes (ISO). */
   closesAt: string;
   className?: string;
 }
