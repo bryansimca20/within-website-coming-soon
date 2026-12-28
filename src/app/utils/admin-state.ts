@@ -17,3 +17,6 @@ export type BatchSettingsState = { error: string } | { saved: true } | null;
 
 /** A batch change confirmed in a popup (status or removal): the refusal to show, or done. */
 export type BatchPhaseResult = { ok: true } | { ok: false; message: string };
+
+/** A change to the waitlist's closing date or the early access date, confirmed in a popup: the refusal to show, or done. */
+export type WaitlistDateResult = { ok: true } | { ok: false; message: string };

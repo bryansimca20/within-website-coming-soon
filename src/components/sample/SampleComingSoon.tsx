@@ -2,8 +2,10 @@
 
 import { motion, type Variants } from "motion/react";
 
+import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 import { EASE } from "@/components/coming-soon/Reveal";
 import { WaitlistArrowGlyph } from "@/components/waitlist/svg/WaitlistGlyphs";
+import { useWaitlistClosed } from "@/hooks/use-waitlist-closed";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 import type { ISampleBatchShown } from "@/services/sample-request.service";
 
@@ -22,10 +24,12 @@ const rise: Variants = {
 interface SampleComingSoonProps {
   /** The coming-soon batch: its label appears on the page. */
   batch: ISampleBatchShown;
+  waitlistWindow: IWaitlistWindow;
 }
 
 /** `/sample` before the batch opens: the intro's layout and spinning box, with the waitlist in place of the form. */
-export function SampleComingSoon({ batch }: SampleComingSoonProps) {
+export function SampleComingSoon({ batch, waitlistWindow }: SampleComingSoonProps) {
+  const isWaitlistClosed = useWaitlistClosed(waitlistWindow);
   const named = batchCopy(batch);
 
   return (
@@ -56,25 +60,28 @@ export function SampleComingSoon({ batch }: SampleComingSoonProps) {
         className="flex flex-col gap-3 text-[17px] leading-[26px] text-pretty desk:col-start-2 desk:row-start-4 desk:mt-6 desk:max-w-[440px]"
       >
         <p className="m-0">{upcoming.why}</p>
-        <p className="m-0">{upcoming.when}</p>
+        <p className="m-0">{isWaitlistClosed ? upcoming.whenWaitlistClosed : upcoming.when}</p>
       </motion.div>
       <motion.div
         variants={rise}
         className="sticky bottom-0 -mx-4 mt-4 bg-linear-to-b from-white/0 to-white to-[18px] px-4 pt-[22px] pb-[max(16px,env(safe-area-inset-bottom))] desk:static desk:col-start-2 desk:row-start-5 desk:mx-0 desk:mt-8 desk:max-w-[440px] desk:bg-none desk:p-0"
       >
         <SampleWaitlistButton
+          waitlistWindow={waitlistWindow}
           className="flex h-14 w-full cursor-pointer items-center justify-between bg-brand-ink px-5 text-base font-semibold text-brand-mist no-underline transition-transform duration-150 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink active:scale-[0.97] motion-reduce:transition-none"
         >
           <span>{upcoming.cta}</span>
           <WaitlistArrowGlyph />
         </SampleWaitlistButton>
-        <p className="mt-2.5 mb-0 text-center text-[13px] leading-[18px] text-brand-muted desk:text-left">
-          {upcoming.notePrefix}
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="text-brand-ink underline">
-            {INSTAGRAM_HANDLE}
-          </a>
-          .
-        </p>
+        {!isWaitlistClosed && (
+          <p className="mt-2.5 mb-0 text-center text-[13px] leading-[18px] text-brand-muted desk:text-left">
+            {upcoming.notePrefix}
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="text-brand-ink underline">
+              {INSTAGRAM_HANDLE}
+            </a>
+            .
+          </p>
+        )}
       </motion.div>
     </motion.div>
   );

@@ -14,6 +14,7 @@ import {
   type SampleStep,
   validateSampleStep,
 } from "@/app/utils/sample-request-input";
+import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 import { GENERIC_ERROR_MESSAGE, SampleEmailCheck, SampleRequestOutcome } from "@/app/utils/sample-state";
 import type { ISampleBatchShown } from "@/services/sample-request.service";
 
@@ -57,9 +58,10 @@ function currentAttribution(): IAttribution {
 interface SampleRequestFormProps {
   /** The open batch this request joins. */
   batch: ISampleBatchShown;
+  waitlistWindow: IWaitlistWindow;
 }
 
-export function SampleRequestForm({ batch }: SampleRequestFormProps) {
+export function SampleRequestForm({ batch, waitlistWindow }: SampleRequestFormProps) {
   const router = useRouter();
   const { screen, direction, goForward, goBack, returnTo } = useSampleStepHistory();
   // Restored from this tab after a reload. Safe to read on the first render: the intro (screen 0) shows no values.
@@ -157,7 +159,7 @@ export function SampleRequestForm({ batch }: SampleRequestFormProps) {
   }
 
   if (ending !== null) {
-    return ending.kind === "full" ? <SampleNotice kind="full" batch={batch} /> : <SampleNotice kind="already" email={ending.email} />;
+    return ending.kind === "full" ? <SampleNotice kind="full" batch={batch} waitlistWindow={waitlistWindow} /> : <SampleNotice kind="already" email={ending.email} />;
   }
 
   if (screen === 0) {

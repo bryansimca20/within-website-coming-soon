@@ -1,3 +1,5 @@
+import { formatClosingShort, type IWaitlistWindow } from "@/app/utils/waitlist-window";
+
 /** The two tappable features on the dotted circle. */
 export enum WaitlistFeatureId {
   Facts = "facts",
@@ -38,11 +40,31 @@ export const WAITLIST_COPY = {
   headline: "Take back what you lose in the heat.",
   subHeadline:
     "Electrolytes for training, recovery, and everything that comes after. Dosed to the milligram. Made in Indonesia. Built for the heat.",
+  /** Shown only while the waitlist has a closing date. Without one the page, form and confirmation keep their launch wording. */
+  earlyAccess: {
+    lead: "The waitlist orders first.",
+    sheetTitle: "Early access, and a free bottle for the first 50.",
+    sheetBody: "Everyone on the list can order before we open to everyone. Be one of the first 50 from it to order, and a 550 ml WITHIN bottle comes with your order.",
+    joinedNext: "You have early access. We will email you when it opens, before everyone else. Until then, go well.",
+  },
+  countdown: {
+    label: "WAITLIST CLOSES IN",
+    units: { days: "d", hours: "h", minutes: "m", seconds: "s" },
+  },
   sachetAlt: "WITHIN orange electrolyte sachet",
   cta: "Join the waitlist",
   ctaOffer: "FREE BOTTLE · FIRST 50 ORDERS",
   ctaJoined: "You are on the list",
   claimSamples: "Claim your samples",
+  closed: {
+    title: "The waitlist is closed.",
+    emailed: "Everyone on the list gets an email when early access opens.",
+    emailedOnDate: "Everyone on the list gets an email.",
+    opened: "Everyone on the list gets early access.",
+    followUs: "Follow us to hear when we open to everyone.",
+    follow: "Follow ",
+    skipTo: "Skip to the Instagram link",
+  },
   close: "Close",
   facts: {
     title: "Product facts",
@@ -84,8 +106,8 @@ export const WAITLIST_COPY = {
     paragraphs: [
       "Not only for signing up. For the hours you put in before you ever heard of us, in heat that takes more than it should.",
       "We made WITHIN for the part of you that keeps going.",
-      "Watch Instagram for the launch, then your inbox. Until then, go well.",
     ],
+    next: "Watch Instagram for the launch, then your inbox. Until then, go well.",
     signaturePlace: "JAKARTA",
     follow: "Follow ",
     edit: "Edit my details",
@@ -98,6 +120,57 @@ export function formatJoinedTitle(firstName: string): string {
   const { titleBeforeName } = WAITLIST_COPY.joined;
 
   return name === "" ? `${titleBeforeName}.` : `${titleBeforeName}, ${name}.`;
+}
+
+/** "Early access opens 18 January, 10:00 WIB." */
+function formatOpensOn(opensAt: string): string {
+  return `Early access opens ${formatClosingShort(new Date(opensAt))}.`;
+}
+
+/** The dates in the early access line under the subline, or null while no closing date is set. */
+export function formatEarlyAccess({ closesAt, opensAt }: IWaitlistWindow): string | null {
+  if (closesAt === null) {
+    return null;
+  }
+  const joinBy = `Join by ${formatClosingShort(new Date(closesAt))}`;
+
+  return opensAt === null ? `${joinBy} for early access.` : `${joinBy}. ${formatOpensOn(opensAt)}`;
+}
+
+/** What the countdown counts to, for screen readers: "The waitlist closes 15 January, 23:59 WIB." */
+export function formatClosesOn(closesAt: string): string {
+  return `The waitlist closes ${formatClosingShort(new Date(closesAt))}.`;
+}
+
+/** The dates line in the form, or null while no closing date is set. */
+export function formatFormDates({ closesAt, opensAt }: IWaitlistWindow): string | null {
+  if (closesAt === null) {
+    return null;
+  }
+
+  return opensAt === null ? formatClosesOn(closesAt) : `${formatClosesOn(closesAt)} ${formatOpensOn(opensAt)}`;
+}
+
+/** The confirmation's paragraphs. The last one says what comes next: early access by email, or the launch while no closing date is set. */
+export function joinedParagraphs({ closesAt }: IWaitlistWindow): string[] {
+  const { joined, earlyAccess } = WAITLIST_COPY;
+
+  return [...joined.paragraphs, closesAt === null ? joined.next : earlyAccess.joinedNext];
+}
+
+/** What the closed page tells visitors: before early access has a date, between the two dates, and once it is up. */
+export function formatClosedBody({ opensAt, isOpened }: IWaitlistWindow): string {
+  const { closed } = WAITLIST_COPY;
+  if (isOpened) {
+    return `${closed.opened} ${closed.followUs}`;
+  }
+
+  return opensAt === null ? `${closed.emailed} ${closed.followUs}` : `${formatOpensOn(opensAt)} ${closed.emailedOnDate} ${closed.followUs}`;
+}
+
+/** What a signup gets after the closing date: "The waitlist closed on 15 January, 23:59 WIB." */
+export function formatClosedMessage(closesAt: Date): string {
+  return `The waitlist closed on ${formatClosingShort(closesAt)}.`;
 }
 
 /** The mineral rows of the product facts card. */

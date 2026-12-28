@@ -10,18 +10,22 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import type { ISubscriberInput } from "@/app/utils/subscriber-input";
+import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 
 import { WaitlistBottle } from "./WaitlistBottle";
 import { WaitlistForm } from "./WaitlistForm";
 import { WaitlistCloseGlyph } from "./svg/WaitlistGlyphs";
-import { WAITLIST_COPY } from "./utils/waitlist-copy";
+import { formatFormDates, WAITLIST_COPY } from "./utils/waitlist-copy";
 
 const EMPTY_VALUES: ISubscriberInput = { fullName: "", email: "", instagramHandle: "" };
 
 interface WaitlistSheetProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  /** The dates shown under the offer, each once it is set. */
+  waitlistWindow: IWaitlistWindow;
   /** Called with the visitor's first name once Shopify has the signup; the page then swaps this sheet for the confirmation. */
   onJoined: (firstName: string) => void;
   /** The call to action that opened the sheet; focus returns there on close. */
@@ -32,12 +36,13 @@ interface WaitlistSheetProps {
  * The waitlist form: a bottom sheet on phones, a centred two-column modal on desktop with the free bottle beside the form. It owns the typed
  * values so they survive closing it and "Edit my details".
  */
-export function WaitlistSheet({ isOpen, onOpenChange, onJoined, triggerRef }: WaitlistSheetProps) {
+export function WaitlistSheet({ isOpen, onOpenChange, waitlistWindow, onJoined, triggerRef }: WaitlistSheetProps) {
   const [values, setValues] = useState(EMPTY_VALUES);
   const firstInputRef = useRef<HTMLInputElement | null>(null);
   // True from a successful submit until the next open: the confirmation dialog takes focus, not the button.
   const isHandingOffRef = useRef(false);
-  const { sheet } = WAITLIST_COPY;
+  const { sheet, earlyAccess } = WAITLIST_COPY;
+  const dates = formatFormDates(waitlistWindow);
 
   useEffect(() => {
     if (isOpen) {
@@ -71,12 +76,13 @@ export function WaitlistSheet({ isOpen, onOpenChange, onJoined, triggerRef }: Wa
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1 desk:gap-1.5">
-              <DialogTitle className="m-0 text-[26px] leading-[30px] font-normal tracking-[-0.01em] desk:text-[32px] desk:leading-9">
-                {sheet.title}
+              <DialogTitle className={cn("m-0 text-[26px] leading-[30px] font-normal tracking-[-0.01em] desk:text-[32px] desk:leading-9", dates !== null && "text-balance")}>
+                {dates === null ? sheet.title : earlyAccess.sheetTitle}
               </DialogTitle>
               <p className="m-0 mt-1 text-sm leading-5 text-pretty desk:text-base desk:leading-6">
-                {sheet.offer.body}
+                {dates === null ? sheet.offer.body : earlyAccess.sheetBody}
               </p>
+              {dates !== null && <p className="m-0 mt-1 text-sm leading-5 font-semibold desk:text-base desk:leading-6">{dates}</p>}
             </div>
             <DialogClose
               aria-label={WAITLIST_COPY.close}

@@ -1,9 +1,11 @@
+import { type IWaitlistWindow, toWaitlistWindow } from "@/app/utils/waitlist-window";
 import { WaitlistPage } from "@/components/waitlist/WaitlistPage";
 import { db } from "@/db/client";
 import { INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { SampleRequestService } from "@/services/sample-request.service";
+import { WaitlistSettingsService } from "@/services/waitlist-settings.service";
 
-/** Re-checks the sample batch at most once a minute. Admin batch changes refresh `/` at once. */
+/** Re-checks the sample batch and the waitlist's dates at most once a minute. Admin changes to either refresh `/` at once. */
 export const revalidate = 60;
 
 /** Organization + WebSite structured data for search engines. */
@@ -42,9 +44,14 @@ async function isSampleBatchOpen(): Promise<boolean> {
   }
 }
 
+/** When the waitlist closes and early access opens, as of this render. */
+async function loadWaitlistWindow(): Promise<IWaitlistWindow> {
+  return toWaitlistWindow(await WaitlistSettingsService.datesOrNone(db), new Date());
+}
+
 /** WITHIN coming-soon page: the one-screen waitlist. */
 export default async function Home() {
-  const isBatchOpen = await isSampleBatchOpen();
+  const [isBatchOpen, waitlistWindow] = await Promise.all([isSampleBatchOpen(), loadWaitlistWindow()]);
 
   return (
     <>
@@ -52,7 +59,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <WaitlistPage isSampleBatchOpen={isBatchOpen} />
+      <WaitlistPage isSampleBatchOpen={isBatchOpen} waitlistWindow={waitlistWindow} />
     </>
   );
 }

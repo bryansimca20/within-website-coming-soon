@@ -11,14 +11,17 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 import { WaitlistCloseGlyph, WaitlistInstagramGlyph } from "./svg/WaitlistGlyphs";
-import { formatJoinedTitle, WAITLIST_COPY } from "./utils/waitlist-copy";
+import { formatJoinedTitle, joinedParagraphs, WAITLIST_COPY } from "./utils/waitlist-copy";
 
 interface WaitlistJoinedDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  /** Decides whether the note promises early access. */
+  waitlistWindow: IWaitlistWindow;
   /** The visitor's first name, as the form normalized it. */
   firstName: string;
   /** Returns to the form with the visitor's details still filled in. */
@@ -42,6 +45,7 @@ const PARAGRAPH_DELAY_CLASS = ["delay-[1000ms]", "delay-[1600ms]", "delay-[2200m
 export function WaitlistJoinedDialog({
   isOpen,
   onOpenChange,
+  waitlistWindow,
   firstName,
   onEdit,
   triggerRef,
@@ -68,7 +72,7 @@ export function WaitlistJoinedDialog({
             {formatJoinedTitle(firstName)}
           </DialogTitle>
           <div className="flex flex-col gap-3">
-            {joined.paragraphs.map((paragraph, index) => (
+            {joinedParagraphs(waitlistWindow).map((paragraph, index) => (
               <p
                 key={paragraph}
                 className={`${LINE_CLASS} m-0 text-[17px] leading-[26px] desk:text-lg desk:leading-7 ${PARAGRAPH_DELAY_CLASS[index] ?? PARAGRAPH_DELAY_CLASS[PARAGRAPH_DELAY_CLASS.length - 1]}`}
