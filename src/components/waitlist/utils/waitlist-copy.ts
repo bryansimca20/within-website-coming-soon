@@ -1,4 +1,4 @@
-import { formatClosingShort } from "@/app/utils/waitlist-window";
+import { formatClosingShort, type IWaitlistWindow } from "@/app/utils/waitlist-window";
 
 /** The two tappable features on the dotted circle. */
 export enum WaitlistFeatureId {
@@ -55,7 +55,10 @@ export const WAITLIST_COPY = {
   claimSamples: "Claim your samples",
   closed: {
     title: "The waitlist is closed.",
-    body: "Everyone on the list gets early access. Follow us to hear when we open to everyone.",
+    emailed: "Everyone on the list gets an email when early access opens.",
+    emailedOnDate: "Everyone on the list gets an email.",
+    opened: "Everyone on the list gets early access.",
+    followUs: "Follow us to hear when we open to everyone.",
     follow: "Follow ",
     skipTo: "Skip to the Instagram link",
   },
@@ -116,14 +119,43 @@ export function formatJoinedTitle(firstName: string): string {
   return name === "" ? `${titleBeforeName}.` : `${titleBeforeName}, ${name}.`;
 }
 
-/** The early access line, with the opening time once there is one: "Early access opens 15 January, 23:59 WIB." */
-export function formatEarlyAccess(closesAt: string | null): string {
-  return closesAt === null ? WAITLIST_COPY.earlyAccess.join : `Early access opens ${formatClosingShort(new Date(closesAt))}.`;
+/** "Early access opens 18 January, 10:00 WIB." */
+function formatOpensOn(opensAt: string): string {
+  return `Early access opens ${formatClosingShort(new Date(opensAt))}.`;
 }
 
-/** What the date means, for the form and for screen readers: early access opens and the list closes at the same moment. */
+/** The early access line under the subline. It names each date only once that date is set. */
+export function formatEarlyAccess({ closesAt, opensAt }: IWaitlistWindow): string {
+  if (closesAt === null) {
+    return WAITLIST_COPY.earlyAccess.join;
+  }
+  const joinBy = `Join by ${formatClosingShort(new Date(closesAt))}`;
+
+  return opensAt === null ? `${joinBy} for early access.` : `${joinBy}. ${formatOpensOn(opensAt)}`;
+}
+
+/** What the countdown counts to, for screen readers: "The waitlist closes 15 January, 23:59 WIB." */
 export function formatClosesOn(closesAt: string): string {
-  return `Early access opens ${formatClosingShort(new Date(closesAt))}. The list closes at that moment.`;
+  return `The waitlist closes ${formatClosingShort(new Date(closesAt))}.`;
+}
+
+/** The dates line in the form, or null while no closing date is set. */
+export function formatFormDates({ closesAt, opensAt }: IWaitlistWindow): string | null {
+  if (closesAt === null) {
+    return null;
+  }
+
+  return opensAt === null ? formatClosesOn(closesAt) : `${formatClosesOn(closesAt)} ${formatOpensOn(opensAt)}`;
+}
+
+/** What the closed page tells visitors: before early access has a date, between the two dates, and once it is up. */
+export function formatClosedBody({ opensAt, isOpened }: IWaitlistWindow): string {
+  const { closed } = WAITLIST_COPY;
+  if (isOpened) {
+    return `${closed.opened} ${closed.followUs}`;
+  }
+
+  return opensAt === null ? `${closed.emailed} ${closed.followUs}` : `${formatOpensOn(opensAt)} ${closed.emailedOnDate} ${closed.followUs}`;
 }
 
 /** What a signup gets after the closing date: "The waitlist closed on 15 January, 23:59 WIB." */

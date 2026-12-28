@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { MouseEvent } from "react";
 
+import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 import { cn } from "@/lib/utils";
 
 import { WaitlistClosedNotice } from "./WaitlistClosedNotice";
@@ -15,6 +16,8 @@ interface WaitlistCtaProps {
   isJoined: boolean;
   /** True once the closing date has passed; the closed notice takes the button's place. */
   isClosed: boolean;
+  /** The dates the closed notice speaks about. */
+  waitlistWindow: IWaitlistWindow;
   /** True while a sample batch takes requests; shows the ink link to `/sample` under the button. */
   isSampleBatchOpen: boolean;
   /** Opens the waitlist sheet, or the confirmation once joined; receives the button so focus can return to it. */
@@ -27,7 +30,7 @@ interface WaitlistCtaProps {
  * layer wipes in from the left carrying the new label, and a check draws itself as the wipe lands.
  * Leaving the joined state (editing details) reverses in a plain 150ms.
  */
-export function WaitlistCta({ id, isJoined, isClosed, isSampleBatchOpen, onOpen, className }: WaitlistCtaProps) {
+export function WaitlistCta({ id, isJoined, isClosed, waitlistWindow, isSampleBatchOpen, onOpen, className }: WaitlistCtaProps) {
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     onOpen(event.currentTarget);
   }
@@ -35,7 +38,7 @@ export function WaitlistCta({ id, isJoined, isClosed, isSampleBatchOpen, onOpen,
   return (
     <div className={cn("flex flex-none flex-col", className)}>
       {isClosed ? (
-        <WaitlistClosedNotice linkId={id} />
+        <WaitlistClosedNotice linkId={id} waitlistWindow={waitlistWindow} />
       ) : (
         <>
           {/* Offer strip fused to the top of the button; the bottle breaks out above it. Multiply drops the render's white ground;

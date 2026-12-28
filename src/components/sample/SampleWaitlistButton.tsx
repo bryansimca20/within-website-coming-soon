@@ -54,7 +54,7 @@ export function SampleWaitlistButton({ waitlistWindow, className, children }: Sa
       <button ref={triggerRef} type="button" aria-haspopup="dialog" onClick={handleClick} className={className}>
         {children}
       </button>
-      <WaitlistSheet isOpen={isSheetOpen} onOpenChange={setIsSheetOpen} closesAt={waitlistWindow.closesAt} onJoined={handleJoined} triggerRef={triggerRef} />
+      <WaitlistSheet isOpen={isSheetOpen} onOpenChange={setIsSheetOpen} waitlistWindow={waitlistWindow} onJoined={handleJoined} triggerRef={triggerRef} />
       <WaitlistJoinedDialog
         isOpen={isJoinedOpen}
         onOpenChange={setIsJoinedOpen}

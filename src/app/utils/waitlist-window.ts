@@ -15,12 +15,22 @@ export interface ICountdownPart {
   value: string;
 }
 
+/** The two stored dates: when the waitlist closes, and when early access opens. Null while a date isn't set. */
+export interface IWaitlistDates {
+  closesAt: Date | null;
+  opensAt: Date | null;
+}
+
 /** When the waitlist stops taking signups and early access opens, as plain data a server page hands to client components. */
 export interface IWaitlistWindow {
   /** ISO instant, or null while no closing date is set (the waitlist stays open). */
   closesAt: string | null;
   /** Whether it had closed when the server rendered the page. */
   isClosed: boolean;
+  /** ISO instant, or null while early access has no date. Pages name no opening then. */
+  opensAt: string | null;
+  /** Whether early access had opened when the server rendered the page. */
+  isOpened: boolean;
 }
 
 /** The waitlist is closed from the closing minute on. With no date it never closes. */
@@ -28,9 +38,14 @@ export function isWaitlistClosed(closesAt: Date | null, now: Date): boolean {
   return closesAt !== null && now.getTime() >= closesAt.getTime();
 }
 
-/** Packs the stored closing date for the pages that show the waitlist. */
-export function toWaitlistWindow(closesAt: Date | null, now: Date): IWaitlistWindow {
-  return { closesAt: closesAt?.toISOString() ?? null, isClosed: isWaitlistClosed(closesAt, now) };
+/** Packs the stored dates for the pages that show the waitlist. */
+export function toWaitlistWindow({ closesAt, opensAt }: IWaitlistDates, now: Date): IWaitlistWindow {
+  return {
+    closesAt: closesAt?.toISOString() ?? null,
+    isClosed: isWaitlistClosed(closesAt, now),
+    opensAt: opensAt?.toISOString() ?? null,
+    isOpened: opensAt !== null && now.getTime() >= opensAt.getTime(),
+  };
 }
 
 /** Whole seconds left, rounded up so "0" means the moment has come. Never negative. */
