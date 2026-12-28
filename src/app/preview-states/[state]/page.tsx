@@ -13,15 +13,16 @@ const OPEN_UNTIL = new Date("2027-01-15T16:59:00Z");
 const PASSED = new Date("2026-12-20T16:59:00Z");
 
 /** Throwaway: renders each waitlist state with made-up data. Never merged. */
-export default async function PreviewStates({ params, searchParams }: { params: Promise<{ state: string }>; searchParams: Promise<{ src?: string; sizes?: string }> }) {
+export default async function PreviewStates({ params, searchParams }: { params: Promise<{ state: string }>; searchParams: Promise<{ src?: string }> }) {
   const { state } = await params;
-  const { src, sizes } = await searchParams;
+  const { src } = await searchParams;
   if (state === "frames") {
     return (
-      <div className="flex gap-6 bg-neutral-300 p-4">
-        {(sizes ?? "390x844").split(",").map((size) => {
+      <div className="flex w-max gap-4 bg-neutral-300 p-4">
+        {(src ?? "").split(",").map((entry) => {
+          const [name, size] = entry.split("@");
           const [width, height] = size.split("x").map(Number);
-          return <iframe key={size} src={src} width={width} height={height} className="bg-white" />;
+          return <iframe key={entry} src={`/preview-states/${name}`} width={width} height={height} className="shrink-0 bg-white" />;
         })}
       </div>
     );
