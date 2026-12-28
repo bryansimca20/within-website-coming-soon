@@ -6,7 +6,7 @@ import { WaitlistSettingsService } from "@/services/waitlist-settings.service";
 
 export const dynamic = "force-dynamic";
 
-/** The waitlist's settings: the date and time it stops taking signups. */
+/** The waitlist's settings: the moment early access opens and the list stops taking signups. */
 export default async function AdminWaitlistPage() {
   await requireAdmin();
   const closesAt = await WaitlistSettingsService.closesAt(db);
@@ -15,7 +15,7 @@ export default async function AdminWaitlistPage() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
       <div className="flex flex-col gap-1">
         <h1 className="m-0 text-h1 font-medium tracking-[-0.02em] text-wi-black">Waitlist</h1>
-        <p className="m-0 text-sm text-wi-ink-500">When the waitlist stops taking sign-ups, on the homepage and on /sample.</p>
+        <p className="m-0 text-sm text-wi-ink-500">When early access opens. The waitlist closes at the same moment.</p>
       </div>
       <AdminWaitlistClosing
         closingValue={closesAt === null ? null : toJakartaInputValue(closesAt)}

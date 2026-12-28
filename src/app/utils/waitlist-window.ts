@@ -9,7 +9,13 @@ const LONG_DATE = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", w
 const SHORT_DATE = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", day: "numeric", month: "long" });
 const TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
 
-/** When the waitlist stops taking signups, as plain data a server page hands to client components. */
+/** One part of the countdown, in reading order. */
+export interface ICountdownPart {
+  unit: "days" | "hours" | "minutes" | "seconds";
+  value: string;
+}
+
+/** When the waitlist stops taking signups and early access opens, as plain data a server page hands to client components. */
 export interface IWaitlistWindow {
   /** ISO instant, or null while no closing date is set (the waitlist stays open). */
   closesAt: string | null;
@@ -25,6 +31,24 @@ export function isWaitlistClosed(closesAt: Date | null, now: Date): boolean {
 /** Packs the stored closing date for the pages that show the waitlist. */
 export function toWaitlistWindow(closesAt: Date | null, now: Date): IWaitlistWindow {
   return { closesAt: closesAt?.toISOString() ?? null, isClosed: isWaitlistClosed(closesAt, now) };
+}
+
+/** Whole seconds left, rounded up so "0" means the moment has come. Never negative. */
+export function secondsUntil(date: Date, now: Date): number {
+  return Math.max(0, Math.ceil((date.getTime() - now.getTime()) / 1000));
+}
+
+/** Splits seconds into days, hours, minutes and seconds. Days go once there are none; the rest keep two digits so the row holds still. */
+export function splitCountdown(totalSeconds: number): ICountdownPart[] {
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const days = Math.floor(totalSeconds / 86_400);
+  const parts: ICountdownPart[] = [
+    { unit: "hours", value: twoDigits(Math.floor(totalSeconds / 3600) % 24) },
+    { unit: "minutes", value: twoDigits(Math.floor(totalSeconds / 60) % 60) },
+    { unit: "seconds", value: twoDigits(totalSeconds % 60) },
+  ];
+
+  return days === 0 ? parts : [{ unit: "days", value: String(days) }, ...parts];
 }
 
 /** "2027-01-15T23:59" in Jakarta time, for a `datetime-local` input. */

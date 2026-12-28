@@ -19,20 +19,21 @@ The page revalidates at most every 60 seconds (`revalidate = 60` in `app/page.ts
 
 ## Early access and the closing date
 
-Everyone on the waitlist can order before WITHIN opens to everyone. The page says so under the subline, in the form, and in the confirmation. It never names the date early access opens, because that depends on the manufacturer.
+Everyone on the waitlist can order before WITHIN opens to everyone. The page says so under the subline, in the form, and in the confirmation.
 
-A founder sets the closing date and time at `/admin/waitlist`, in Jakarta time. It is `waitlist_settings.closes_at`, one row, read and written by `WaitlistSettingsService`. Nobody joins once early access is up (founder decision, 2026-12-28), so close the list before it opens.
+One date rules both sides: early access opens and the waitlist closes at the same moment, since nobody joins once early access is up (founder decisions, 2026-12-28). A founder sets it at `/admin/waitlist`, in Jakarta time, once the manufacturer gives a firm finish date. It is `waitlist_settings.closes_at`, one row, read and written by `WaitlistSettingsService`.
 
-| Closing date | What visitors get |
+| Date | What visitors get |
 | --- | --- |
-| None set | The waitlist stays open. The page names early access and no date |
-| In the future | The page and the form name the date ("Join by 15 January, 23:59 WIB for early access.") |
+| None set | The waitlist stays open. The page names early access, with no date and no countdown |
+| In the future | "Early access opens 15 January, 10:00 WIB." and `WaitlistCountdown`, ticking once a second. The form says the list closes at that moment |
 | Passed | `WaitlistClosedNotice` and an Instagram link replace the offer and the orange button. `/sample` swaps its waitlist button for the same link. `subscribeAction` refuses with "The waitlist closed on ..." |
 
-- `/` is cached, so `useWaitlistClosed` compares the date with the visitor's clock, and an open tab closes within 10 seconds. `subscribeAction` checks the server's clock, which decides.
+- `/` is cached, so the countdown is empty in the HTML and `useWaitlistClosed` compares the date with the visitor's clock: an open tab closes within a second of the date. `subscribeAction` checks the server's clock, which decides.
+- Phones under 780px tall show the countdown without the sentence above it; under 600px the product line goes too.
 - If the date cannot be read, the page and the action both count as "no date": a late signup costs less than a lost one.
 - Admin refuses a date that has passed. Removing the date, or setting a later one, opens a closed waitlist again.
-- Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag for shipped ones.
+- Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag that tells them apart.
 
 ## Signup path
 

@@ -261,7 +261,7 @@ Quick, precise, no bounce. Library: `motion/react`, inside `MotionProvider` (`re
 - Entrances: 8px lift and fade, 300ms, staggered 50ms.
 - Step changes: 12px slide in the direction of travel, enter 240ms, exit 140ms.
 - Button press: scale 0.97, 150ms.
-- The sachet float on `/` is the one sanctioned loop. Nothing else loops, loading states included.
+- The sachet float on `/` is the one sanctioned loop. Nothing else loops, loading states included. The countdown on `/` changes its digits once a second without animating them.
 - The orbit ring on `/` fills clockwise once on load (1200ms, `ease-brand`), the one entrance allowed to run longer: big things move slower. The tiles land as the fill passes them.
 - Hover on `/` is the ink stamp: ink wipes in from the left (orbit tiles), or draws a rule along the bottom edge (the orange button), previewing the full stamp that joining plays.
 - Under reduced motion: no movement, fades stay.

@@ -26,19 +26,19 @@ type PendingChange = { kind: "set"; value: string; label: string } | { kind: "re
 function confirmCopy(change: PendingChange, isClosed: boolean) {
   if (change.kind === "remove") {
     return {
-      title: isClosed ? "Open the waitlist again?" : "Remove the closing date?",
-      body: isClosed ? "People can join again, and no closing date shows on the homepage." : "The waitlist stays open until you set a new date. The homepage stops showing one.",
+      title: isClosed ? "Open the waitlist again?" : "Remove the date?",
+      body: isClosed ? "People can join again, and the homepage shows no countdown." : "The waitlist stays open until you set a new date. The homepage stops counting down.",
       confirm: isClosed ? "Open the waitlist" : "Remove date",
     };
   }
   return {
-    title: isClosed ? "Open the waitlist again until this date?" : "Set this closing date?",
-    body: `The waitlist closes on ${change.label}. The homepage shows this date now, and nobody can join after it.`,
+    title: isClosed ? "Open the waitlist again until this date?" : "Open early access at this time?",
+    body: `Early access opens on ${change.label}, and the waitlist closes at that moment. The homepage starts counting down to it now.`,
     confirm: isClosed ? "Open until this date" : "Set date",
   };
 }
 
-/** The waitlist's closing date and time. Setting or removing it opens a popup; nothing changes until it is confirmed. */
+/** The moment early access opens and the waitlist closes. Setting or removing it opens a popup; nothing changes until it is confirmed. */
 export function AdminWaitlistClosing({ closingValue, closingLabel, isClosed }: AdminWaitlistClosingProps) {
   const [pending, setPending] = useState<PendingChange | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -81,10 +81,10 @@ export function AdminWaitlistClosing({ closingValue, closingLabel, isClosed }: A
     <section aria-labelledby="waitlist-closing" className="flex max-w-2xl flex-col gap-5 rounded-[var(--wi-radius-card)] bg-wi-paper p-6 shadow-[var(--wi-shadow-card)]">
       <div className="flex flex-col gap-1.5">
         <h2 id="waitlist-closing" className="m-0 flex items-center gap-2.5 text-h3 font-medium tracking-[-0.02em] text-wi-black">
-          Closing date <AdminStatusPill status={isClosed ? "closed" : "open"} />
+          Early access opens <AdminStatusPill status={isClosed ? "closed" : "open"} />
         </h2>
         <p className="m-0 text-sm text-wi-ink-500">
-          {closingLabel === null ? "No date set. The waitlist stays open, and the homepage shows no date." : <>{isClosed ? "Closed on" : "Closes on"} <span className="font-medium text-wi-black">{closingLabel}</span>.</>}
+          {closingLabel === null ? "No date yet. The waitlist stays open, and the homepage shows no countdown." : <><span className="font-medium text-wi-black">{closingLabel}</span>. {isClosed ? "The waitlist closed at that moment." : "The waitlist closes at that moment."}</>}
         </p>
       </div>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-1.5">
@@ -105,7 +105,7 @@ export function AdminWaitlistClosing({ closingValue, closingLabel, isClosed }: A
           {closingValue !== null && <Button type="button" size="sm" variant="ghost" onClick={() => ask({ kind: "remove" })}>{isClosed ? "Open again" : "Remove date"}</Button>}
         </div>
         {fieldError !== null && <p id="waitlist-closing-error" role="alert" className="m-0 text-xs text-wi-error">{fieldError}</p>}
-        <p id="waitlist-closing-help" className="m-0 text-xs leading-relaxed text-wi-ink-500">Close it before early access opens. After this time the homepage says the waitlist is closed, and the form takes no more sign-ups.</p>
+        <p id="waitlist-closing-help" className="m-0 text-xs leading-relaxed text-wi-ink-500">Visitors see this date and a countdown right away, so set it once the finish date from production is firm. You can still move it.</p>
       </form>
       <AdminConfirmDialog
         open={isOpen}
