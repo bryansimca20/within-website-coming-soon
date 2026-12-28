@@ -58,6 +58,7 @@ export function SampleWaitlistButton({ waitlistWindow, className, children }: Sa
       <WaitlistJoinedDialog
         isOpen={isJoinedOpen}
         onOpenChange={setIsJoinedOpen}
+        waitlistWindow={waitlistWindow}
         firstName={firstName}
         onEdit={handleEdit}
         triggerRef={triggerRef}
