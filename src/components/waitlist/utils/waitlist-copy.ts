@@ -44,6 +44,10 @@ export const WAITLIST_COPY = {
     lead: "The waitlist orders first.",
     join: "Join for early access.",
   },
+  countdown: {
+    label: "WAITLIST CLOSES IN",
+    units: { days: "d", hours: "h", minutes: "m", seconds: "s" },
+  },
   sachetAlt: "WITHIN orange electrolyte sachet",
   cta: "Join the waitlist",
   ctaOffer: "FREE BOTTLE · FIRST 50 ORDERS",
@@ -112,14 +116,14 @@ export function formatJoinedTitle(firstName: string): string {
   return name === "" ? `${titleBeforeName}.` : `${titleBeforeName}, ${name}.`;
 }
 
-/** The early access line, with the closing date once there is one: "Join by 15 January, 23:59 WIB for early access." */
+/** The early access line, with the opening time once there is one: "Early access opens 15 January, 23:59 WIB." */
 export function formatEarlyAccess(closesAt: string | null): string {
-  return closesAt === null ? WAITLIST_COPY.earlyAccess.join : `Join by ${formatClosingShort(new Date(closesAt))} for early access.`;
+  return closesAt === null ? WAITLIST_COPY.earlyAccess.join : `Early access opens ${formatClosingShort(new Date(closesAt))}.`;
 }
 
-/** The closing date as its own line in the form: "The list closes on 15 January, 23:59 WIB." */
+/** What the date means, for the form and for screen readers: early access opens and the list closes at the same moment. */
 export function formatClosesOn(closesAt: string): string {
-  return `The list closes on ${formatClosingShort(new Date(closesAt))}.`;
+  return `Early access opens ${formatClosingShort(new Date(closesAt))}. The list closes at that moment.`;
 }
 
 /** What a signup gets after the closing date: "The waitlist closed on 15 January, 23:59 WIB." */

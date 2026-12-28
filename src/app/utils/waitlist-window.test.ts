@@ -5,6 +5,8 @@ import {
   formatClosingShort,
   isWaitlistClosed,
   parseJakartaInputValue,
+  secondsUntil,
+  splitCountdown,
   toJakartaInputValue,
   toWaitlistWindow,
 } from "./waitlist-window";
@@ -43,6 +45,24 @@ describe("parseJakartaInputValue", () => {
 
   it.each(["", "soon", "2027-01-15", "2027-02-30T10:00", "2027-01-15T24:30", "2027-13-01T10:00", "2027-01-15T23:59Z"])("refuses %j", (value) => {
     expect(parseJakartaInputValue(value)).toBeNull();
+  });
+});
+
+describe("countdown", () => {
+  const text = (seconds: number) => splitCountdown(seconds).map((part) => part.value).join(":");
+
+  it("counts whole seconds and stops at zero exactly when the waitlist closes", () => {
+    expect(secondsUntil(CLOSES_AT, new Date("2027-01-14T16:58:59Z"))).toBe(86_401);
+    expect(secondsUntil(CLOSES_AT, new Date("2027-01-15T16:58:59.999Z"))).toBe(1);
+    expect(secondsUntil(CLOSES_AT, CLOSES_AT)).toBe(0);
+    expect(secondsUntil(CLOSES_AT, new Date("2027-01-16T00:00:00Z"))).toBe(0);
+  });
+
+  it("splits into days, hours, minutes and seconds, without days on the last day", () => {
+    expect(text(17 * 86_400 + 9 * 3600 + 5 * 60 + 3)).toBe("17:09:05:03");
+    expect(text(86_400)).toBe("1:00:00:00");
+    expect(text(86_399)).toBe("23:59:59");
+    expect(text(0)).toBe("00:00:00");
   });
 });
 

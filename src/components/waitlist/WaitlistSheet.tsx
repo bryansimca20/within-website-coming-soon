@@ -22,7 +22,7 @@ const EMPTY_VALUES: ISubscriberInput = { fullName: "", email: "", instagramHandl
 interface WaitlistSheetProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  /** The closing date (ISO), shown under the offer; null while none is set. */
+  /** When early access opens and the list closes (ISO), shown under the offer; null while none is set. */
   closesAt: string | null;
   /** Called with the visitor's first name once Shopify has the signup; the page then swaps this sheet for the confirmation. */
   onJoined: (firstName: string) => void;

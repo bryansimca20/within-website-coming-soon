@@ -257,10 +257,10 @@ export const sampleWebhookEvents = pgTable("sample_webhook_events", {
   error: text("error"),
 }, (table) => [index("sample_webhook_events_external_ref").on(table.externalRef)]);
 
-/** The one row of waitlist settings. No row, or a null `closesAt`, means the waitlist is open with no closing date. */
+/** The one row of waitlist settings. No row, or a null `closesAt`, means the waitlist is open and early access has no date yet. */
 export const waitlistSettings = pgTable("waitlist_settings", {
   id: text("id").primaryKey().default("waitlist"),
-  /** From this moment on the waitlist takes no signups. */
+  /** The moment early access opens. The waitlist takes no signups from then on, so one date rules both. */
   closesAt: timestamptz("closes_at"),
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 }, (table) => [check("waitlist_settings_one_row", sql`${table.id} = 'waitlist'`)]);

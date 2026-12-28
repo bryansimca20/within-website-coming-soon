@@ -6,6 +6,7 @@ import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 import { useWaitlistClosed } from "@/hooks/use-waitlist-closed";
 import { cn } from "@/lib/utils";
 
+import { WaitlistCountdown } from "./WaitlistCountdown";
 import { WaitlistCta } from "./WaitlistCta";
 import { WaitlistFeatureDialog } from "./WaitlistFeatureDialog";
 import { WaitlistHeader } from "./WaitlistHeader";
@@ -34,7 +35,9 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
   const [isJoinedOpen, setIsJoinedOpen] = useState(false);
   const [firstName, setFirstName] = useState("");
   // Someone who joined in this visit keeps their "You are on the list" button past the closing date.
-  const isClosed = useWaitlistClosed(waitlistWindow) && !isJoined;
+  const hasPassed = useWaitlistClosed(waitlistWindow);
+  const isClosed = hasPassed && !isJoined;
+  const { closesAt } = waitlistWindow;
   const featureTriggerRef = useRef<HTMLButtonElement | null>(null);
   const ctaRef = useRef<HTMLButtonElement | null>(null);
 
@@ -98,12 +101,22 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
           <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7 [@media(max-height:600px)_and_(max-width:899px)]:hidden">
             {WAITLIST_COPY.subHeadline}
           </p>
-          {!isClosed && (
-            <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7">
-              {/* With a date the two sentences need two lines; phones under 720px tall keep the one with the date. */}
-              <strong className={cn("font-semibold", waitlistWindow.closesAt !== null && "[@media(max-height:719px)_and_(max-width:899px)]:hidden")}>{WAITLIST_COPY.earlyAccess.lead} </strong>
-              {formatEarlyAccess(waitlistWindow.closesAt)}
+          {/* Phones under 780px tall have room for the countdown alone; the form still gives the date. */}
+          {!hasPassed && (
+            <p
+              className={cn(
+                "m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7",
+                closesAt !== null && "[@media(max-height:779px)_and_(max-width:899px)]:hidden"
+              )}
+            >
+              <strong className="font-semibold">{WAITLIST_COPY.earlyAccess.lead}</strong> {formatEarlyAccess(closesAt)}
             </p>
+          )}
+          {!hasPassed && closesAt !== null && (
+            <WaitlistCountdown
+              closesAt={closesAt}
+              className="animate-in py-1.5 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:max-w-[460px] desk:py-3"
+            />
           )}
         </div>
         <WaitlistOrbit
@@ -128,7 +141,7 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
       <WaitlistSheet
         isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
-        closesAt={waitlistWindow.closesAt}
+        closesAt={closesAt}
         onJoined={handleJoined}
         triggerRef={ctaRef}
       />

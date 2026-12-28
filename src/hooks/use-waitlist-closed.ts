@@ -2,10 +2,11 @@ import { useSyncExternalStore } from "react";
 
 import { type IWaitlistWindow, isWaitlistClosed } from "@/app/utils/waitlist-window";
 
-/** Often enough that an open tab closes within seconds of the date. */
-const CHECK_EVERY_MS = 10_000;
+/** One tick a second, so the countdown and the closed page change together. */
+const CHECK_EVERY_MS = 1_000;
 
-function subscribe(onCheck: () => void): () => void {
+/** Calls back once a second. React re-renders only when the value read from the clock changed. */
+export function subscribeToClock(onCheck: () => void): () => void {
   const timer = setInterval(onCheck, CHECK_EVERY_MS);
 
   return () => clearInterval(timer);
@@ -17,7 +18,7 @@ function subscribe(onCheck: () => void): () => void {
  */
 export function useWaitlistClosed({ closesAt, isClosed }: IWaitlistWindow): boolean {
   return useSyncExternalStore(
-    subscribe,
+    subscribeToClock,
     () => isWaitlistClosed(closesAt === null ? null : new Date(closesAt), new Date()),
     () => isClosed
   );
