@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
 import { useWaitlistClosed } from "@/hooks/use-waitlist-closed";
+import { cn } from "@/lib/utils";
 
 import { WaitlistCta } from "./WaitlistCta";
 import { WaitlistFeatureDialog } from "./WaitlistFeatureDialog";
@@ -93,12 +94,15 @@ export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPage
           <h1 className="m-0 animate-in text-[32px] leading-9 font-normal tracking-[-0.02em] ease-brand animation-duration-300 fade-in slide-in-from-bottom-2 motion-reduce:animate-none desk:text-[clamp(40px,min(4.45vw,7.1vh),64px)] desk:leading-none desk:tracking-[-0.03em] [@media(max-height:600px)]:text-[26px] [@media(max-height:600px)]:leading-[30px]">
             {WAITLIST_COPY.headline}
           </h1>
-          <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7">
+          {/* On very short phones the orbit has no room left, so the product line gives way to early access. */}
+          <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7 [@media(max-height:600px)_and_(max-width:899px)]:hidden">
             {WAITLIST_COPY.subHeadline}
           </p>
           {!isClosed && (
             <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7">
-              <strong className="font-semibold">{WAITLIST_COPY.earlyAccess.lead}</strong> {formatEarlyAccess(waitlistWindow.closesAt)}
+              {/* With a date the two sentences need two lines; phones under 720px tall keep the one with the date. */}
+              <strong className={cn("font-semibold", waitlistWindow.closesAt !== null && "[@media(max-height:719px)_and_(max-width:899px)]:hidden")}>{WAITLIST_COPY.earlyAccess.lead} </strong>
+              {formatEarlyAccess(waitlistWindow.closesAt)}
             </p>
           )}
         </div>
