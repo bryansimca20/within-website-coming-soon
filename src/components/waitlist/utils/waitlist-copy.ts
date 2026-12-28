@@ -51,7 +51,7 @@ export const WAITLIST_COPY = {
   claimSamples: "Claim your samples",
   closed: {
     title: "The waitlist is closed.",
-    body: "Everyone who joined in time gets early access. Follow us on Instagram to hear when we open to everyone.",
+    body: "Everyone on the list gets early access. Follow us to hear when we open to everyone.",
     follow: "Follow ",
     skipTo: "Skip to the Instagram link",
   },
