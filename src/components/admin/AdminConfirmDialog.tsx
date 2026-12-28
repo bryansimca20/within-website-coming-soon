@@ -18,6 +18,8 @@ interface AdminConfirmDialogProps {
   error: string | null;
   onConfirm: () => void;
   isDestructive?: boolean;
+  /** Holds Confirm back until something in `children` is filled in, such as a typed count. */
+  isConfirmDisabled?: boolean;
   /** Extra fields between the body and the buttons, such as a note. */
   children?: ReactNode;
 }
@@ -37,7 +39,7 @@ export function AdminConfirmDialog(props: AdminConfirmDialogProps) {
           {error !== null && <p role="alert" className="m-0 text-sm font-medium text-wi-error">{error}</p>}
           <div className="flex justify-end gap-2">
             <DialogClose render={<Button type="button" size="sm" variant="ghost" disabled={isSaving} />}>Cancel</DialogClose>
-            <Button type="button" size="sm" variant={props.isDestructive ? "destructive" : "default"} onClick={props.onConfirm} disabled={isSaving || error !== null}>
+            <Button type="button" size="sm" variant={props.isDestructive ? "destructive" : "default"} onClick={props.onConfirm} disabled={isSaving || error !== null || props.isConfirmDisabled === true}>
               {isSaving ? props.savingLabel : props.confirmLabel}
             </Button>
           </div>

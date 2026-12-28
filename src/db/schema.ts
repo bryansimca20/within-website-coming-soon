@@ -55,6 +55,12 @@ export const reviewShareConsentEnum = pgEnum("review_share_consent", ["yes", "no
 /** Who sent a stored webhook body. */
 export const webhookProviderEnum = pgEnum("webhook_provider", ["midtrans", "biteship", "xendit"]);
 
+/**
+ * Where one waitlist member stands with the early access email. `sending` is claimed but not yet confirmed by Resend;
+ * `refused` is an address Resend will not send to.
+ */
+export const earlyAccessRecipientStatusEnum = pgEnum("early_access_recipient_status", ["queued", "sending", "sent", "refused"]);
+
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
 /** One limited sample batch: its size, whether it takes requests, and how long a hold lasts. */
@@ -265,6 +271,50 @@ export const waitlistSettings = pgTable("waitlist_settings", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 }, (table) => [check("waitlist_settings_one_row", sql`${table.id} = 'waitlist'`)]);
 
+/** What the early access email says and who it goes to: one row, edited in admin. */
+export const earlyAccessEmail = pgTable("early_access_email", {
+  id: text("id").primaryKey(),
+  shopUrl: text("shop_url").notNull(),
+  /** The Shopify store password every member gets. Null until a founder sets it. */
+  shopPassword: text("shop_password"),
+  opensAt: timestamptz("opens_at"),
+  /** Whether people who only came through a sample request get it too. */
+  includeSamplers: boolean("include_samplers").notNull().default(false),
+  // Set by a test send of exactly this content and cleared by any edit to it, so an untested email never goes out.
+  testedAt: timestamptz("tested_at"),
+  testedTo: text("tested_to"),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+});
+
+/** One waitlist member's early access email. The unique address is what stops a second send. */
+export const earlyAccessRecipients = pgTable(
+  "early_access_recipients",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull().unique(),
+    firstName: text("first_name"),
+    shopifyCustomerId: text("shopify_customer_id").notNull(),
+    /** Came through a sample request, which changes the email's "why you're getting this" line. */
+    isSampler: boolean("is_sampler").notNull().default(false),
+    status: earlyAccessRecipientStatusEnum("status").notNull().default("queued"),
+    // Part of Resend's idempotency key. Goes up only after a definite refusal, so an unclear send is retried under the same key.
+    attempt: integer("attempt").notNull().default(1),
+    attemptStartedAt: timestamptz("attempt_started_at"),
+    claimedAt: timestamptz("claimed_at"),
+    sentAt: timestamptz("sent_at"),
+    resendId: text("resend_id"),
+    error: text("error"),
+    unsubscribeToken: text("unsubscribe_token").notNull().unique(),
+    unsubscribedAt: timestamptz("unsubscribed_at"),
+    // Set once Shopify has the unsubscribe too; the daily cron retries the rest.
+    shopifyUnsubscribedAt: timestamptz("shopify_unsubscribed_at"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("early_access_recipients_status").on(table.status)]
+);
+
+export type EarlyAccessEmail = typeof earlyAccessEmail.$inferSelect;
+export type EarlyAccessRecipient = typeof earlyAccessRecipients.$inferSelect;
 export type SampleBatch = typeof sampleBatches.$inferSelect;
 export type SampleRequest = typeof sampleRequests.$inferSelect;
 export type NewSampleRequest = typeof sampleRequests.$inferInsert;
