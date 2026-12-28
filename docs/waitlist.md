@@ -1,8 +1,8 @@
 # Waitlist (`/`)
 
-One-screen page, statically prerendered, from the waitlist design handoff (comp 2c, "feature orbit", on both phone and desktop). Tokens and type are in [DESIGN.md](../DESIGN.md). It reads one thing from the database, whether a sample batch is open, and writes in one place: Shopify customers.
+One-screen page, statically prerendered, from the waitlist design handoff (comp 2c, "feature orbit", on both phone and desktop). Tokens and type are in [DESIGN.md](../DESIGN.md). It reads two things from the database, whether a sample batch is open and when the waitlist closes, and writes in one place: Shopify customers.
 
-The page revalidates at most every 60 seconds (`revalidate = 60` in `app/page.tsx`), so a batch that fills up or reopens shows within a minute. The admin actions that change a batch's status, capacity or existence call `revalidatePath("/")`, so the founder's changes show at once. If the database check fails, the samples button is hidden and the rest of the page renders.
+The page revalidates at most every 60 seconds (`revalidate = 60` in `app/page.tsx`), so a batch that fills up or reopens shows within a minute. The admin actions that change a batch's status, capacity or existence, or the closing date, call `revalidatePath("/")`, so the founder's changes show at once. If the database check fails, the samples button is hidden and the rest of the page renders.
 
 ## Page
 
@@ -17,6 +17,23 @@ The page revalidates at most every 60 seconds (`revalidate = 60` in `app/page.ts
 - Interactions go through `trackWaitlistEvent()` in `waitlist-analytics.ts`.
 - [dialog.tsx](../src/components/ui/dialog.tsx) carries behaviour only (focus trap, Escape, focus return, fade); each caller positions the popup and sets its surface. The phone bottom sheet is this same Dialog pinned to the bottom edge.
 
+## Early access and the closing date
+
+Everyone on the waitlist can order before WITHIN opens to everyone. The page says so under the subline, in the form, and in the confirmation. It never names the date early access opens, because that depends on the manufacturer.
+
+A founder sets the closing date and time at `/admin/waitlist`, in Jakarta time. It is `waitlist_settings.closes_at`, one row, read and written by `WaitlistSettingsService`. Nobody joins once early access is up (founder decision, 2026-12-28), so close the list before it opens.
+
+| Closing date | What visitors get |
+| --- | --- |
+| None set | The waitlist stays open. The page names early access and no date |
+| In the future | The page and the form name the date ("Join by 15 January, 23:59 WIB for early access.") |
+| Passed | `WaitlistClosedNotice` and an Instagram link replace the offer and the orange button. `/sample` swaps its waitlist button for the same link. `subscribeAction` refuses with "The waitlist closed on ..." |
+
+- `/` is cached, so `useWaitlistClosed` compares the date with the visitor's clock, and an open tab closes within 10 seconds. `subscribeAction` checks the server's clock, which decides.
+- If the date cannot be read, the page and the action both count as "no date": a late signup costs less than a lost one.
+- Admin refuses a date that has passed. Removing the date, or setting a later one, opens a closed waitlist again.
+- Sample requests are not signups: `requestSampleAction` and `seedSampleAction` still add the sampler to Shopify with the `prelaunch` tag after the closing date, plus a `sampling-*` tag for shipped ones.
+
 ## Signup path
 
 `WaitlistForm` mounts inside `WaitlistSheet` (a bottom sheet on phones, a centred modal on desktop), opened by the one orange button. On `/sample`, `SampleWaitlistButton` opens the same sheet and confirmation in place (coming soon and batch full), so visitors join without leaving the page.
@@ -28,6 +45,7 @@ WaitlistForm ("use client", mounted inside WaitlistSheet)
        ├─ checkBotId()                       → isBot ? generic error
        ├─ isHoneypotTripped()                → tripped ? report success, write nothing
        ├─ parseSubscriberInput()             → same validator, re-run server-side
+       ├─ WaitlistSettingsService            → past the closing date ? "The waitlist closed on ..."
        └─ ShopifyCustomerService.createPrelaunchSubscriber()
             └─ Admin GraphQL customerCreate  → customer tagged `prelaunch`, SUBSCRIBED
 ```

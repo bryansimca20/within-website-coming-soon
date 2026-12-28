@@ -257,6 +257,14 @@ export const sampleWebhookEvents = pgTable("sample_webhook_events", {
   error: text("error"),
 }, (table) => [index("sample_webhook_events_external_ref").on(table.externalRef)]);
 
+/** The one row of waitlist settings. No row, or a null `closesAt`, means the waitlist is open with no closing date. */
+export const waitlistSettings = pgTable("waitlist_settings", {
+  id: text("id").primaryKey().default("waitlist"),
+  /** From this moment on the waitlist takes no signups. */
+  closesAt: timestamptz("closes_at"),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+}, (table) => [check("waitlist_settings_one_row", sql`${table.id} = 'waitlist'`)]);
+
 export type SampleBatch = typeof sampleBatches.$inferSelect;
 export type SampleRequest = typeof sampleRequests.$inferSelect;
 export type NewSampleRequest = typeof sampleRequests.$inferInsert;

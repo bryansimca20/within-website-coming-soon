@@ -13,9 +13,12 @@ import {
   type SubscribeState,
 } from "@/app/utils/subscribe-state";
 import { parseSubscriberInput } from "@/app/utils/subscriber-input";
+import { isWaitlistClosed } from "@/app/utils/waitlist-window";
+import { formatClosedMessage } from "@/components/waitlist/utils/waitlist-copy";
+import { db } from "@/db/client";
 import { ShopifyCustomerService, SubscribeOutcome } from "@/services/shopify-customer.service";
+import { WaitlistSettingsService } from "@/services/waitlist-settings.service";
 import { readFormField } from "@/app/utils/form-field";
-
 
 /**
  * Adds one address to the pre-launch list in Shopify.
@@ -44,6 +47,11 @@ export async function subscribeAction(formData: FormData): Promise<SubscribeStat
   });
   if (!parsed.ok) {
     return { status: SubscribeStatus.Error, message: parsed.message, field: parsed.field };
+  }
+
+  const closesAt = await WaitlistSettingsService.closesAtOrOpen(db);
+  if (closesAt !== null && isWaitlistClosed(closesAt, new Date())) {
+    return { status: SubscribeStatus.Error, message: formatClosedMessage(closesAt), field: null };
   }
 
   try {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatJoinedTitle } from "./waitlist-copy";
+import { formatClosedMessage, formatClosesOn, formatEarlyAccess, formatJoinedTitle, WAITLIST_COPY } from "./waitlist-copy";
 
 describe("formatJoinedTitle", () => {
   it("greets the person by first name", () => {
@@ -17,5 +17,19 @@ describe("formatJoinedTitle", () => {
 
   it("treats a whitespace-only name as missing", () => {
     expect(formatJoinedTitle("   ")).toBe("Thanks for being early.");
+  });
+});
+
+describe("closing date lines", () => {
+  const closesAt = "2027-01-15T16:59:00.000Z";
+
+  it("names the date once there is one", () => {
+    expect(formatEarlyAccess(closesAt)).toBe("Join by 15 January, 23:59 WIB for early access.");
+    expect(formatClosesOn(closesAt)).toBe("The waitlist closes on 15 January, 23:59 WIB.");
+    expect(formatClosedMessage(new Date(closesAt))).toBe("The waitlist closed on 15 January, 23:59 WIB.");
+  });
+
+  it("names no date while none is set", () => {
+    expect(formatEarlyAccess(null)).toBe(WAITLIST_COPY.earlyAccess.join);
   });
 });

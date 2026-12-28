@@ -2,6 +2,9 @@
 
 import { useRef, useState } from "react";
 
+import type { IWaitlistWindow } from "@/app/utils/waitlist-window";
+import { useWaitlistClosed } from "@/hooks/use-waitlist-closed";
+
 import { WaitlistCta } from "./WaitlistCta";
 import { WaitlistFeatureDialog } from "./WaitlistFeatureDialog";
 import { WaitlistHeader } from "./WaitlistHeader";
@@ -9,7 +12,7 @@ import { WaitlistJoinedDialog } from "./WaitlistJoinedDialog";
 import { WaitlistOrbit } from "./WaitlistOrbit";
 import { WaitlistSheet } from "./WaitlistSheet";
 import { trackWaitlistEvent, WaitlistEvent } from "./utils/waitlist-analytics";
-import { WAITLIST_COPY, WAITLIST_FEATURES, type WaitlistFeatureId } from "./utils/waitlist-copy";
+import { formatEarlyAccess, WAITLIST_COPY, WAITLIST_FEATURES, type WaitlistFeatureId } from "./utils/waitlist-copy";
 
 /** The orange button's id, so the skip link can land on it. */
 const WAITLIST_CTA_ID = "join";
@@ -17,16 +20,20 @@ const WAITLIST_CTA_ID = "join";
 interface WaitlistPageProps {
   /** True while a sample batch takes requests; shows the "Claim your samples" button. */
   isSampleBatchOpen: boolean;
+  /** When the waitlist closes; after it, the button gives way to the closed notice. */
+  waitlistWindow: IWaitlistWindow;
 }
 
 /** The whole coming-soon page: one viewport, no scrolling, whose only job is the waitlist. */
-export function WaitlistPage({ isSampleBatchOpen }: WaitlistPageProps) {
+export function WaitlistPage({ isSampleBatchOpen, waitlistWindow }: WaitlistPageProps) {
   const [feature, setFeature] = useState(WAITLIST_FEATURES[0]);
   const [isFeatureOpen, setIsFeatureOpen] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isJoined, setIsJoined] = useState(false);
   const [isJoinedOpen, setIsJoinedOpen] = useState(false);
   const [firstName, setFirstName] = useState("");
+  // Someone who joined in this visit keeps their "You are on the list" button past the closing date.
+  const isClosed = useWaitlistClosed(waitlistWindow) && !isJoined;
   const featureTriggerRef = useRef<HTMLButtonElement | null>(null);
   const ctaRef = useRef<HTMLButtonElement | null>(null);
 
@@ -76,7 +83,7 @@ export function WaitlistPage({ isSampleBatchOpen }: WaitlistPageProps) {
         // not-sr-only resets padding to 0, so the padding lives on the focus variant too.
         className="sr-only bg-brand-ink text-sm leading-5 font-semibold text-brand-mist focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-4 focus-visible:z-50 focus-visible:px-4 focus-visible:py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink desk:focus-visible:left-12"
       >
-        {WAITLIST_COPY.skipToCta}
+        {isClosed ? WAITLIST_COPY.closed.skipTo : WAITLIST_COPY.skipToCta}
       </a>
       <WaitlistHeader />
       {/* Phone stacks headline, sachet, button. Desktop is two columns, copy centred beside the sachet.
@@ -89,6 +96,11 @@ export function WaitlistPage({ isSampleBatchOpen }: WaitlistPageProps) {
           <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7">
             {WAITLIST_COPY.subHeadline}
           </p>
+          {!isClosed && (
+            <p className="m-0 animate-in text-sm leading-5 text-pretty ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:50ms] motion-reduce:animate-none desk:text-[17px] desk:leading-7">
+              <strong className="font-semibold">{WAITLIST_COPY.earlyAccess.lead}</strong> {formatEarlyAccess(waitlistWindow.closesAt)}
+            </p>
+          )}
         </div>
         <WaitlistOrbit
           onOpenFeature={openFeature}
@@ -97,6 +109,7 @@ export function WaitlistPage({ isSampleBatchOpen }: WaitlistPageProps) {
         <WaitlistCta
           id={WAITLIST_CTA_ID}
           isJoined={isJoined}
+          isClosed={isClosed}
           isSampleBatchOpen={isSampleBatchOpen}
           onOpen={openFromCta}
           className="animate-in pt-6 ease-brand fill-mode-backwards animation-duration-300 fade-in slide-in-from-bottom-2 [--tw-animation-delay:100ms] motion-reduce:animate-none desk:col-start-1 desk:row-start-3 desk:max-w-[460px] desk:pt-12"
@@ -111,6 +124,7 @@ export function WaitlistPage({ isSampleBatchOpen }: WaitlistPageProps) {
       <WaitlistSheet
         isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
+        closesAt={waitlistWindow.closesAt}
         onJoined={handleJoined}
         triggerRef={ctaRef}
       />

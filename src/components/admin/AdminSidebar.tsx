@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartBar, ChatCenteredText, CircleNotch, DownloadSimple, Gift, HandHeart, SignOut, SquaresFour, Tray } from "@phosphor-icons/react";
+import { ChartBar, ChatCenteredText, CircleNotch, DownloadSimple, Gift, HandHeart, ListChecks, SignOut, SquaresFour, Tray } from "@phosphor-icons/react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
@@ -85,7 +85,7 @@ function AdminSignOutButton() {
   );
 }
 
-/** The admin's left rail: overview and reviews across batches, then one section per batch with its own pages, then sign out. */
+/** The admin's left rail: overview, reviews and the waitlist across batches, then one section per batch with its own pages, then sign out. */
 export function AdminSidebar({ batches, issues }: AdminSidebarProps) {
   const pathname = usePathname();
 
@@ -115,6 +115,13 @@ export function AdminSidebar({ batches, issues }: AdminSidebarProps) {
             <SidebarMenuButton className={ACTIVE} isActive={pathname === "/admin/reviews"} render={<Link href="/admin/reviews" />}>
               <ChatCenteredText />
               <span>Reviews</span>
+              <AdminNavPending />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton className={ACTIVE} isActive={pathname === "/admin/waitlist"} render={<Link href="/admin/waitlist" />}>
+              <ListChecks />
+              <span>Waitlist</span>
               <AdminNavPending />
             </SidebarMenuButton>
           </SidebarMenuItem>

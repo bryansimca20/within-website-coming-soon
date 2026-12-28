@@ -200,12 +200,14 @@ export const SAMPLE_COPY = {
     headline: "Samples are coming soon.",
     why: "Before WITHIN goes on sale, people who train in the heat get to try it first.",
     when: "Requests aren't open yet. Join the waitlist and you'll hear as soon as they are.",
+    whenWaitlistClosed: "Requests aren't open yet. Follow us on Instagram to hear when they are.",
     cta: "Join the waitlist",
     notePrefix: "Or follow ",
   },
   closed: {
     headlineNoBatch: "Samples aren't available right now.",
     body: "Every sample in this batch is spoken for. Join the waitlist and hear first when the next batch opens.",
+    bodyWaitlistClosed: "Every sample in this batch is spoken for. Follow us on Instagram to hear when the next batch opens.",
     cta: "Join the waitlist",
   },
   already: {

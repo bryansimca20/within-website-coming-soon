@@ -1,3 +1,5 @@
+import { formatClosingShort } from "@/app/utils/waitlist-window";
+
 /** The two tappable features on the dotted circle. */
 export enum WaitlistFeatureId {
   Facts = "facts",
@@ -38,11 +40,21 @@ export const WAITLIST_COPY = {
   headline: "Take back what you lose in the heat.",
   subHeadline:
     "Electrolytes for training, recovery, and everything that comes after. Dosed to the milligram. Made in Indonesia. Built for the heat.",
+  earlyAccess: {
+    lead: "The waitlist orders first.",
+    join: "Join for early access, before we open to everyone.",
+  },
   sachetAlt: "WITHIN orange electrolyte sachet",
   cta: "Join the waitlist",
   ctaOffer: "FREE BOTTLE · FIRST 50 ORDERS",
   ctaJoined: "You are on the list",
   claimSamples: "Claim your samples",
+  closed: {
+    title: "The waitlist is closed.",
+    body: "Everyone who joined in time gets early access. Follow us on Instagram to hear when we open to everyone.",
+    follow: "Follow ",
+    skipTo: "Skip to the Instagram link",
+  },
   close: "Close",
   facts: {
     title: "Product facts",
@@ -65,9 +77,9 @@ export const WAITLIST_COPY = {
     sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8072971/",
   },
   sheet: {
-    title: "A free WITHIN bottle for the first 50.",
+    title: "Early access, and a free bottle for the first 50.",
     offer: {
-      body: "Join the list. Be one of the first 50 from it to order at launch, and a 550 ml WITHIN bottle comes with your order.",
+      body: "Everyone on the list can order before we open to everyone. Be one of the first 50 from it to order, and a 550 ml WITHIN bottle comes with your order.",
       bottleAlt: "Black 550 ml WITHIN squeeze bottle",
     },
     nameLabel: "Name",
@@ -84,7 +96,7 @@ export const WAITLIST_COPY = {
     paragraphs: [
       "Not only for signing up. For the hours you put in before you ever heard of us, in heat that takes more than it should.",
       "We made WITHIN for the part of you that keeps going.",
-      "Watch Instagram for the launch, then your inbox. Until then, go well.",
+      "You have early access. We will email you when it opens, before everyone else. Until then, go well.",
     ],
     signaturePlace: "JAKARTA",
     follow: "Follow ",
@@ -98,6 +110,21 @@ export function formatJoinedTitle(firstName: string): string {
   const { titleBeforeName } = WAITLIST_COPY.joined;
 
   return name === "" ? `${titleBeforeName}.` : `${titleBeforeName}, ${name}.`;
+}
+
+/** The early access line, with the closing date once there is one: "Join by 15 January, 23:59 WIB for early access." */
+export function formatEarlyAccess(closesAt: string | null): string {
+  return closesAt === null ? WAITLIST_COPY.earlyAccess.join : `Join by ${formatClosingShort(new Date(closesAt))} for early access.`;
+}
+
+/** The closing date as its own line in the form: "The waitlist closes on 15 January, 23:59 WIB." */
+export function formatClosesOn(closesAt: string): string {
+  return `The waitlist closes on ${formatClosingShort(new Date(closesAt))}.`;
+}
+
+/** What a signup gets after the closing date: "The waitlist closed on 15 January, 23:59 WIB." */
+export function formatClosedMessage(closesAt: Date): string {
+  return `The waitlist closed on ${formatClosingShort(closesAt)}.`;
 }
 
 /** The mineral rows of the product facts card. */
