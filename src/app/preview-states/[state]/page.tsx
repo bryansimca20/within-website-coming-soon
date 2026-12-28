@@ -1,6 +1,6 @@
-import { formatClosingLong, toJakartaInputValue, toWaitlistWindow } from "@/app/utils/waitlist-window";
+import { toWaitlistWindow } from "@/app/utils/waitlist-window";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { AdminWaitlistClosing } from "@/components/admin/AdminWaitlistClosing";
+import { AdminWaitlistDates } from "@/components/admin/AdminWaitlistDates";
 import { MotionProvider } from "@/components/coming-soon/MotionProvider";
 import { SamplePage } from "@/components/sample/SamplePage";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -27,7 +27,10 @@ export default async function PreviewStates({ params, searchParams }: { params: 
       </div>
     );
   }
-  const date = state.endsWith("live") ? new Date(Math.floor(Date.now() / 1000) * 1000 + 20_000) : state.endsWith("closed") ? PASSED : state.endsWith("none") ? null : OPEN_UNTIL;
+  const now = new Date();
+  const closesAt = state.includes("live") ? new Date(now.getTime() + 20_000) : state.includes("closed") ? PASSED : state.includes("none") ? null : OPEN_UNTIL;
+  const opensAt = state.endsWith("opened") ? new Date("2026-12-22T03:00:00Z") : state.endsWith("both") ? new Date("2027-01-18T03:00:00Z") : null;
+  const dates = { closesAt, opensAt };
   if (state.startsWith("admin")) {
     return (
       <div data-admin className="min-h-dvh bg-wi-paper-dim text-wi-ink-700">
@@ -39,9 +42,9 @@ export default async function PreviewStates({ params, searchParams }: { params: 
               <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
                 <div className="flex flex-col gap-1">
                   <h1 className="m-0 text-h1 font-medium tracking-[-0.02em] text-wi-black">Waitlist</h1>
-                  <p className="m-0 text-sm text-wi-ink-500">When early access opens. The waitlist closes at the same moment.</p>
+                  <p className="m-0 text-sm text-wi-ink-500">First the waitlist closes. Then early access opens for everyone on it.</p>
                 </div>
-                <AdminWaitlistClosing closingValue={date === null ? null : toJakartaInputValue(date)} closingLabel={date === null ? null : formatClosingLong(date)} isClosed={date === PASSED} />
+                <AdminWaitlistDates dates={dates} now={state.includes("near") ? new Date("2027-01-12T03:00:00Z") : now} />
               </main>
             </SidebarInset>
           </SidebarProvider>
@@ -49,7 +52,7 @@ export default async function PreviewStates({ params, searchParams }: { params: 
       </div>
     );
   }
-  const waitlistWindow = toWaitlistWindow(date, new Date());
+  const waitlistWindow = toWaitlistWindow(dates, now);
   if (state.startsWith("sample")) {
     return <MotionProvider><SamplePage state={{ kind: state.startsWith("sample-full") ? "closed" : "upcoming", batch: { id: "b01", label: "Batch 01", capacity: 50, paymentMethod: "midtrans" } } as never} snapScriptUrl={null} waitlistWindow={waitlistWindow} /></MotionProvider>;
   }
