@@ -12,7 +12,7 @@ import { WaitlistSettingsService } from "./waitlist-settings.service";
 
 const NOW = new Date("2030-02-01T03:00:00Z");
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
-const SETTINGS = { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE", includeSamplers: false };
+const SETTINGS = { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE" };
 
 const customer = (email: string | null, change: Partial<IPrelaunchCustomer> = {}): IPrelaunchCustomer => ({ id: `gid://${email}`, firstName: "Fanny", email, tags: ["prelaunch"], isSubscribed: true, ...change });
 const crowd = (size: number): IEarlyAccessMember[] =>
@@ -56,18 +56,19 @@ describe("selectMembers", () => {
     customer("A@Example.com "),
     customer("left@example.com", { isSubscribed: false }),
     customer("sampler@example.com", { tags: ["prelaunch", "sampling-b01"] }),
+    customer("sampler-no@example.com", { tags: ["prelaunch", "sampling-b01"], isSubscribed: false }),
     customer(null),
   ];
 
   test("keeps subscribed people once each and counts the rest by reason", () => {
-    const { members, leftOut } = selectMembers(customers, false);
+    const { members, leftOut } = selectMembers(customers);
 
-    expect(members.map((member) => member.email)).toEqual(["a@example.com"]);
-    expect(leftOut).toEqual({ notSubscribed: 1, samplers: 1, noEmail: 1 });
+    expect(members.map((member) => member.email)).toEqual(["a@example.com", "sampler@example.com"]);
+    expect(leftOut).toEqual({ notSubscribed: 2, noEmail: 1 });
   });
 
-  test("adds samplers only when asked", () => {
-    expect(selectMembers(customers, true).members.map((member) => [member.email, member.isSampler])).toEqual([["a@example.com", false], ["sampler@example.com", true]]);
+  test("includes samplers who are subscribed, and marks them for their own footer", () => {
+    expect(selectMembers(customers).members.map((member) => [member.email, member.isSampler])).toEqual([["a@example.com", false], ["sampler@example.com", true]]);
   });
 });
 
@@ -77,7 +78,7 @@ describe("settings", () => {
     await EarlyAccessService.markTested(db, settings, "bryan@example.com", NOW);
     expect(sendBlocker(await EarlyAccessService.settings(db), NOW)).toBeNull();
 
-    await EarlyAccessService.saveSettings(db, { ...SETTINGS, includeSamplers: true }, later(1));
+    await EarlyAccessService.saveSettings(db, SETTINGS, later(1));
     expect(sendBlocker(await EarlyAccessService.settings(db), later(1))).toBeNull();
 
     await EarlyAccessService.saveSettings(db, { ...SETTINGS, shopPassword: "OTHER" }, later(2));

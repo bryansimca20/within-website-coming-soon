@@ -71,17 +71,16 @@ export function unsubscribeUrls(token: string): { page: string; oneClick: string
   return { page: `${SITE_URL}/unsubscribe/${token}`, oneClick: `${SITE_URL}/api/unsubscribe/${token}` };
 }
 
-/** Splits the Shopify list into who gets the email and who is left out. One address counts once. */
-export function selectMembers(customers: IPrelaunchCustomer[], includeSamplers: boolean): { members: IEarlyAccessMember[]; leftOut: IEarlyAccessLeftOut } {
+/** Shopify is the waitlist (founder decision, 2026-12-28): everyone on it who is subscribed gets the email, samplers too. One address counts once. */
+export function selectMembers(customers: IPrelaunchCustomer[]): { members: IEarlyAccessMember[]; leftOut: IEarlyAccessLeftOut } {
   const members = new Map<string, IEarlyAccessMember>();
-  const leftOut: IEarlyAccessLeftOut = { notSubscribed: 0, samplers: 0, noEmail: 0 };
+  const leftOut: IEarlyAccessLeftOut = { notSubscribed: 0, noEmail: 0 };
 
   for (const customer of customers) {
     const email = customer.email === null ? null : normalizeEmail(customer.email);
     const isSampler = customer.tags.some((tag) => tag.startsWith(SAMPLING_TAG_PREFIX));
     if (email === null) leftOut.noEmail += 1;
     else if (!customer.isSubscribed) leftOut.notSubscribed += 1;
-    else if (isSampler && !includeSamplers) leftOut.samplers += 1;
     else if (!members.has(email)) members.set(email, { email, firstName: customer.firstName, shopifyCustomerId: customer.id, isSampler });
   }
 
@@ -124,7 +123,7 @@ export class EarlyAccessService {
   /** The saved settings, or the starting ones before the first save, with the opening date from the Waitlist page. */
   static async settings(db: SampleDatabase): Promise<IEarlyAccessContent> {
     const [[row], opensAt] = await Promise.all([db.select().from(earlyAccessEmail).where(eq(earlyAccessEmail.id, SETTINGS_ID)), WaitlistSettingsService.opensAt(db)]);
-    const saved = row ?? { id: SETTINGS_ID, shopUrl: DEFAULT_SHOP_URL, shopPassword: null, includeSamplers: false, testedAt: null, testedOpensAt: null, testedTo: null, updatedAt: new Date(0) };
+    const saved = row ?? { id: SETTINGS_ID, shopUrl: DEFAULT_SHOP_URL, shopPassword: null, testedAt: null, testedOpensAt: null, testedTo: null, updatedAt: new Date(0) };
 
     return { ...saved, opensAt };
   }

@@ -2,13 +2,13 @@ import { describe, expect, test } from "vitest";
 
 import { normalizeShopUrl, parseEarlyAccessInput } from "./early-access-input";
 
-const INPUT = { shopUrl: "shop.getwithin.id", shopPassword: " EXAMPLE ", includeSamplers: false };
+const INPUT = { shopUrl: "shop.getwithin.id", shopPassword: " EXAMPLE " };
 
 describe("parseEarlyAccessInput", () => {
   test("trims the password and adds https", () => {
     expect(parseEarlyAccessInput(INPUT)).toEqual({
       ok: true,
-      settings: { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE", includeSamplers: false },
+      settings: { shopUrl: "https://shop.getwithin.id", shopPassword: "EXAMPLE" },
     });
   });
 

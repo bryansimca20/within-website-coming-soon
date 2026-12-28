@@ -28,7 +28,7 @@ export default async function AdminEarlyAccessPage() {
   await requireAdmin();
   const now = new Date();
   const [settings, list] = await Promise.all([EarlyAccessService.settings(db), ShopifyCustomerService.listPrelaunchCustomers()]);
-  const audience = list.ok ? selectMembers(list.customers, settings.includeSamplers) : null;
+  const audience = list.ok ? selectMembers(list.customers) : null;
   const progress = await EarlyAccessService.progress(db, audience?.members ?? [], now);
   const preview = EarlyAccessService.render(settings, { firstName: TEST_FIRST_NAME, isSampler: false, token: TEST_UNSUBSCRIBE_TOKEN }, now);
   const blocker = !list.ok ? "The waitlist has to load first." : (sendBlocker(settings, now) ?? (isLiveSite() ? null : "This is a preview. The waitlist can only be emailed from the live site."));
@@ -53,7 +53,6 @@ export default async function AdminEarlyAccessPage() {
             shopUrl={settings.shopUrl}
             shopPassword={settings.shopPassword ?? ""}
             opens={settings.opensAt === null ? null : formatClosingLong(settings.opensAt)}
-            includeSamplers={settings.includeSamplers}
           />
           <AdminEarlyAccessTest lastTest={settings.testedAt === null || testBlocker(settings, now) !== null ? null : `This version was tested on ${formatJakarta(settings.testedAt)}, at ${settings.testedTo ?? "an unknown address"}.`} />
           <AdminEarlyAccessSend

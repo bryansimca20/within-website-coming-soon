@@ -276,14 +276,12 @@ export const waitlistSettings = pgTable("waitlist_settings", {
   check("waitlist_settings_opens_after_close", sql`${table.opensAt} is null or (${table.closesAt} is not null and ${table.opensAt} >= ${table.closesAt})`),
 ]);
 
-/** What the early access email says and who it goes to: one row, edited in admin. */
+/** What the early access email says: one row, edited in admin. */
 export const earlyAccessEmail = pgTable("early_access_email", {
   id: text("id").primaryKey(),
   shopUrl: text("shop_url").notNull(),
   /** The Shopify store password every member gets. Null until a founder sets it. */
   shopPassword: text("shop_password"),
-  /** Whether people who only came through a sample request get it too. */
-  includeSamplers: boolean("include_samplers").notNull().default(false),
   // Set by a test send of exactly this content and cleared by any edit to it, so an untested email never goes out.
   testedAt: timestamptz("tested_at"),
   /** The opening date that test named. The date itself is `waitlistSettings.closesAt`, so moving it there undoes the test. */

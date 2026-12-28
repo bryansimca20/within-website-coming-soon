@@ -25,7 +25,5 @@ export interface IEarlyAccessProgress {
 export interface IEarlyAccessLeftOut {
   /** Never agreed to marketing email, or unsubscribed since. */
   notSubscribed: number;
-  /** Came only through a sample request, while samplers are not included. */
-  samplers: number;
   noEmail: number;
 }

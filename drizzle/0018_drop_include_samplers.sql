@@ -1,0 +1,1 @@
+ALTER TABLE "early_access_email" DROP COLUMN "include_samplers";
