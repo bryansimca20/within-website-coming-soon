@@ -27,7 +27,7 @@ export default async function PreviewStates({ params, searchParams }: { params: 
       </div>
     );
   }
-  const date = state.endsWith("closed") ? PASSED : state.endsWith("none") ? null : OPEN_UNTIL;
+  const date = state.endsWith("live") ? new Date(Math.floor(Date.now() / 1000) * 1000 + 20_000) : state.endsWith("closed") ? PASSED : state.endsWith("none") ? null : OPEN_UNTIL;
   if (state.startsWith("admin")) {
     return (
       <div data-admin className="min-h-dvh bg-wi-paper-dim text-wi-ink-700">
