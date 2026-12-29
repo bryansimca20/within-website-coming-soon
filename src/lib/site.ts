@@ -25,7 +25,7 @@ export const SITE_NAME = "WITHIN";
 
 /** Default meta description — honest, keyword-bearing, on-brand. */
 export const SITE_DESCRIPTION =
-  "Take back what you lose in the heat. 1,000 mg sodium, 250 mg potassium, 50 mg magnesium per sachet. Zero sugar. Join the WITHIN waitlist.";
+  "Take back what you lose in the heat. 1,000 mg sodium, 250 mg potassium, 50 mg magnesium, 0.3 g sugar per sachet. Join the WITHIN waitlist.";
 
 /** Instagram — the only live channel before launch. */
 export const INSTAGRAM_HANDLE = "@withinrecovery";
