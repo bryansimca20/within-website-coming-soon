@@ -36,7 +36,6 @@ export const metadata: Metadata = {
     "sodium",
     "potassium",
     "magnesium",
-    "zero sugar",
     "sports supplement",
     "Indonesia",
     "made in Indonesia",

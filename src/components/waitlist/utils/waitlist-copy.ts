@@ -72,7 +72,7 @@ export const WAITLIST_COPY = {
     closeLabel: "Close product facts",
     electrolytesHeading: "ELECTROLYTES",
     sugarName: "Sugar",
-    sugarAmount: "0 g",
+    sugarAmount: "0.3 g",
     ingredientsName: "Clean ingredients",
     ingredientsAmount: "7",
     ingredients:
